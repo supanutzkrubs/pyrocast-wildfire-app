@@ -1387,6 +1387,10 @@ def render_live_dashboard():
             min_lon=96.5,
             max_lon=106.5,
             tiles="Esri.WorldImagery",
+            attribution_control=False,
+        )
+        m.get_root().header.add_child(
+            folium.Element("<style>.leaflet-control-attribution { display: none !important; }</style>")
         )
 
         if hima_layer_id is not None:
