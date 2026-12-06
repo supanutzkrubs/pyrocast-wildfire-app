@@ -411,9 +411,9 @@ if nav_page == "🏠 ยินดีต้อนรับ":
     display: inline-block;
 }
 .welcome-title {
-    font-size: clamp(2.55rem, 5.2vw, 3.85rem);
+    font-size: clamp(2.15rem, 4.3vw, 3.3rem);
     font-weight: 800;
-    line-height: 1.18;
+    line-height: 1.22;
     margin: 0 0 0.75rem 0;
     background: linear-gradient(135deg, #ffffff 20%, #ffedd5 62%, #fb923c 100%);
     -webkit-background-clip: text;
@@ -497,7 +497,7 @@ div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
 </div>
 </div>
 <div class="welcome-eyebrow"><span class="welcome-live-dot"></span>เว็บจำลองไฟป่าประเทศไทย</div>
-<div class="welcome-title">ยินดีต้อนรับ</div>
+<div class="welcome-title">ยินดีต้อนรับเข้าสู่ Website</div>
 <p class="welcome-desc">
 เลือกได้เลยว่าคุณอยากเข้าไปลองจำลองไฟป่าทันที<br/>
 หรืออยากอ่านคู่มือการใช้งานสั้นๆ ก่อนเริ่มใช้งาน
@@ -533,7 +533,7 @@ div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
         )
 
     st.markdown(
-        '<div class="welcome-footer">🌿 โครงงานจำลองไฟป่าประเทศไทย • ใช้ภาพดาวเทียม Himawari-9 และอากาศจริงวันนี้</div>',
+        '<div class="welcome-footer">🌿 เว็บไซต์จำลองไฟป่าประเทศไทย • ใช้ภาพดาวเทียม Himawari-9 และอากาศจริงวันนี้</div>',
         unsafe_allow_html=True,
     )
     st.stop()
