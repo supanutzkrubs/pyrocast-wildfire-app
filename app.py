@@ -617,6 +617,27 @@ if nav_page == "📖 คู่มือการใช้งาน":
 .guide-card-2 h3 {{ color: #fdba74; }}
 .guide-card-3 {{ border: 2px solid #34d399; }}
 .guide-card-3 h3 {{ color: #6ee7b7; }}
+.guide-card-fire {{ border: 2px solid #f97316; min-height: 290px; }}
+.guide-card-fire h3 {{ color: #fdba74; }}
+.guide-card-risk {{ border: 2px solid #c084fc; min-height: 290px; }}
+.guide-card-risk h3 {{ color: #e9d5ff; }}
+.guide-section-title {{
+    font-family: 'Chakra Petch', 'Prompt', sans-serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #fef3c7;
+    text-shadow: 2px 2px 0px #160826;
+    margin: 1.4rem 0 0.7rem 0;
+}}
+.guide-tip {{
+    margin-top: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    background: rgba(249, 115, 22, 0.14);
+    border-left: 3px solid #fb923c;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    color: #fed7aa;
+}}
 </style>
 """
     st.markdown(guide_css, unsafe_allow_html=True)
@@ -674,7 +695,52 @@ if nav_page == "📖 คู่มือการใช้งาน":
             unsafe_allow_html=True,
         )
 
-    st.markdown("<div style='height: 1.2rem;'></div>", unsafe_allow_html=True)
+    st.markdown(
+        '<div class="guide-section-title">🗺️ วิธีอ่านตารางจำลอง 25×25 ทั้ง 2 ช่อง (พื้นที่ในกรอบสีส้มบนแผนที่)</div>',
+        unsafe_allow_html=True,
+    )
+    g_info1, g_info2 = st.columns(2, gap="medium")
+    with g_info1:
+        st.markdown(
+            """
+<div class="guide-card guide-card-fire">
+<h3>🔥 ตารางซ้าย: ตารางดูไฟลาม (25×25 ช่อง)</h3>
+<p style="margin:0 0 0.6rem 0; color:#cbd5e1;">
+จำลองพื้นที่ป่าในกรอบสีส้มแบ่งเป็น <b>25×25 ช่อง</b> เพื่อดูว่าไฟจะลามไปทิศไหนทีละ 30 นาทีตามแรงลมและความชันภูเขา:
+</p>
+<ul>
+<li>⭐ <b>ดาวสีเหลือง</b> = จุดที่ไฟเริ่มไหม้</li>
+<li>🟩 <b>สีเขียว</b> = ป่าที่ยังไม่โดนไฟ</li>
+<li>🟧 <b>สีส้ม</b> = จุดที่ไฟกำลังลุกไหม้อยู่ตอนนี้</li>
+<li>⬛ <b>สีเทาเข้ม / ดำ</b> = พื้นที่ที่ไฟไหม้ผ่านไปแล้ว</li>
+<li>🟦 <b>แถบสีฟ้า</b> = แนวกันไฟ (ร่องขวางไม่ให้ไฟลามข้ามไป)</li>
+</ul>
+<div class="guide-tip">
+💡 <b>ทำไมบางวันเห็นแต่สีเขียว?</b> ถ้าวันนี้อากาศเย็นหรือชื้นมาก ไฟจะแทบไม่ลาม ลองสลับเป็น <b>🔥 จำลองวันร้อนจัด-ลมแรง (38°C)</b> จะเห็นไฟลามชัดมากครับ!
+</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with g_info2:
+        st.markdown(
+            """
+<div class="guide-card guide-card-risk">
+<h3>🎯 ตารางขวา: จุดอันตราย &amp; ความสูงภูเขา (25×25 ช่อง)</h3>
+<p style="margin:0 0 0.6rem 0; color:#cbd5e1;">
+มี <b>2 แท็บด้านบน</b> ให้กดสลับดูคู่กับตารางซ้ายได้เลย:
+</p>
+<ul>
+<li><b>🎯 แท็บ "โอกาสที่ไฟจะลามถึง (%)":</b> โปรแกรมลองจำลองซ้ำหลายรอบ (เช่น 30 รอบ) แล้วระบายสีบอกว่าจุดไหนเสี่ยงโดนไฟมากแค่ไหน
+<br/>⬜ <b>สีขาว</b> = ปลอดภัย (0%) &nbsp;|&nbsp; 🟨 <b>เหลือง</b> = เสี่ยงน้อย &nbsp;|&nbsp; 🟥⬛ <b>แดง/เข้ม</b> = อันตรายมาก (70%–100%) &nbsp;|&nbsp; ⭐ <b>ดาวสีฟ้า</b> = จุดเริ่มไฟ</li>
+<li><b>⛰️ แท็บ "ความสูงภูเขา (ม.)":</b> แสดงความสูง-ต่ำจริงของภูเขาในพื้นที่นั้น สีเขียวเข้มคือที่ต่ำ ส่วนสีเหลือง/น้ำตาล/ขาวคือยอดเขาสูง <i>(ไฟป่าจะลามขึ้นเขาได้เร็วกว่าลงเขา)</i></li>
+</ul>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<div style='height: 1.3rem;'></div>", unsafe_allow_html=True)
     b_go, b_back, _ = st.columns([1.2, 1.0, 2.0])
     b_go.button(
         "▶ เริ่มการใช้งาน",
@@ -1456,8 +1522,8 @@ def render_live_dashboard():
             ax.set_yticks(np.arange(-0.5, grid_size, 1), minor=True)
             ax.grid(which="minor", color="#ffffff", linestyle="-", linewidth=0.5, alpha=0.6)
             ax.tick_params(which="minor", bottom=False, left=False)
-            ax.set_xlabel("ซ้าย → ขวา (ช่อง 0–24)")
-            ax.set_ylabel("บน → ล่าง (ช่อง 0–24)")
+            ax.set_xlabel("ซ้าย ไป ขวา (ช่อง 0-24)")
+            ax.set_ylabel("บน ลง ล่าง (ช่อง 0-24)")
 
         g_left, g_right = st.columns(2)
         with g_left:
@@ -1534,7 +1600,7 @@ def render_live_dashboard():
             p10_rai = hist_p10 * 6.25
             p50_rai = hist_p50 * 6.25
             p95_rai = hist_p95 * 6.25
-            ax2.fill_between(t_hours, p10_rai, p95_rai, color="#fb923c", alpha=0.25, label="ช่วงที่อาจไหม้ (เบาสุด–หนักสุด)")
+            ax2.fill_between(t_hours, p10_rai, p95_rai, color="#fb923c", alpha=0.25, label="ช่วงที่อาจไหม้ (เบาสุด-หนักสุด)")
             ax2.plot(t_hours, p95_rai, "--", color="#dc2626", linewidth=1.6, label="หนักที่สุด")
             ax2.plot(t_hours, p50_rai, "-", color="#ea580c", linewidth=2.4, label="น่าจะเกิดมากที่สุด")
             ax2.plot(t_hours, p10_rai, ":", color="#16a34a", linewidth=1.6, label="เบาที่สุด")
