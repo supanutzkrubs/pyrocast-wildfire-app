@@ -55,21 +55,49 @@ plt.rcParams.update(
     }
 )
 
-st.markdown(
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
+_BG_B64 = load_welcome_bg_base64()
+_SIM_BG_LAYER = (
+    'linear-gradient(180deg, rgba(11, 7, 26, 0.66) 0%, rgba(12, 16, 32, 0.74) 52%, rgba(8, 22, 18, 0.78) 100%), '
+    f'url("data:image/jpeg;base64,{_BG_B64}")'
+    if _BG_B64
+    else "linear-gradient(180deg, #0b071a 0%, #10182b 55%, #091d17 100%)"
+)
 
-    html, body, [class*="css"] {
+st.markdown(
+    f"""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Prompt:wght@300;400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {{
         font-family: 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif;
-    }
-    .block-container {
+    }}
+    [data-testid="stHeader"] {{
+        background: rgba(10, 7, 24, 0.35) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }}
+    [data-testid="stAppViewContainer"] {{
+        background-image: {_SIM_BG_LAYER} !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+    }}
+    [data-testid="stSidebar"] > div:first-child {{
+        background: rgba(14, 11, 30, 0.90) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-right: 1px solid rgba(251, 146, 60, 0.22);
+    }}
+    .block-container {{
         padding-top: 3.6rem !important;
         padding-bottom: 2rem;
-    }
-    .compact-header {
-        background: linear-gradient(90deg, #0f172a 0%, #431407 70%, #7c2d12 100%);
-        border: 1px solid rgba(251, 146, 60, 0.32);
+    }}
+    .compact-header {{
+        background: linear-gradient(90deg, rgba(15, 23, 42, 0.88) 0%, rgba(67, 20, 7, 0.86) 70%, rgba(124, 45, 18, 0.88) 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(251, 146, 60, 0.38);
         border-radius: 12px;
         padding: 0.75rem 1.2rem;
         margin-top: 0.2rem;
@@ -79,30 +107,33 @@ st.markdown(
         justify-content: space-between;
         align-items: center;
         gap: 0.5rem;
-    }
-    div[data-testid="stMetric"] {
-        background: rgba(17, 24, 39, 0.92);
-        border: 1px solid rgba(148, 163, 184, 0.22);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }}
+    div[data-testid="stMetric"] {{
+        background: rgba(14, 18, 36, 0.84);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(251, 146, 60, 0.24);
         border-radius: 12px;
         padding: 0.85rem 1rem;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-    }
-    div[data-testid="stMetric"] label {
-        color: #94a3b8 !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+    }}
+    div[data-testid="stMetric"] label {{
+        color: #cbd5e1 !important;
         font-size: 0.85rem !important;
-    }
-    div[data-testid="stMetricValue"] {
+    }}
+    div[data-testid="stMetricValue"] {{
         font-size: 1.55rem !important;
         line-height: 1.25 !important;
-    }
-    div[data-testid="stMetricDelta"] {
+    }}
+    div[data-testid="stMetricDelta"] {{
         font-size: 0.84rem !important;
-    }
-    div[data-testid="stMetricDelta"] svg {
+    }}
+    div[data-testid="stMetricDelta"] svg {{
         display: none !important;
-    }
+    }}
     button[kind="primary"],
-    button[data-testid="stBaseButton-primary"] {
+    button[data-testid="stBaseButton-primary"] {{
         background: linear-gradient(135deg, #f97316 0%, #ea580c 55%, #dc2626 100%) !important;
         border: none !important;
         border-radius: 12px !important;
@@ -110,32 +141,42 @@ st.markdown(
         color: #ffffff !important;
         box-shadow: 0 6px 20px rgba(234, 88, 12, 0.38) !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-    }
+    }}
     button[kind="primary"]:hover,
-    button[data-testid="stBaseButton-primary"]:hover {
+    button[data-testid="stBaseButton-primary"]:hover {{
         transform: translateY(-2px) !important;
         box-shadow: 0 10px 28px rgba(249, 115, 22, 0.55) !important;
-    }
-    .legend-bar {
+    }}
+    .legend-bar {{
         display: flex;
         flex-wrap: wrap;
         gap: 0.85rem;
-        background: rgba(15, 23, 42, 0.9);
-        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(14, 18, 36, 0.86);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.24);
         border-radius: 10px;
         padding: 0.55rem 0.95rem;
         margin: 0.4rem 0 0.8rem 0;
         font-size: 0.86rem;
         color: #e2e8f0;
-    }
-    .legend-dot {
+    }}
+    .legend-dot {{
         display: inline-block;
         width: 11px;
         height: 11px;
         border-radius: 3px;
         margin-right: 5px;
         vertical-align: middle;
-    }
+    }}
+    div[data-testid="stTabs"] {{
+        background: rgba(10, 14, 30, 0.58);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 14px;
+        padding: 0.75rem 1.05rem 1rem 1.05rem;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -504,37 +545,140 @@ div.stButton > button[data-testid="stBaseButton-secondary"]:active {{
 
 
 # ==========================================================
-# หน้า 2: คู่มือการใช้งาน (กระชับ อ่านจบใน 30 วินาที)
+# หน้า 2: คู่มือการใช้งาน (พื้นหลัง Pixel Art ป่า + การ์ดกระจกอ่านง่าย)
 # ==========================================================
 if nav_page == "📖 คู่มือการใช้งาน":
-    st.header("📖 คู่มือการใช้งานง่ายๆ ใน 3 ขั้นตอน")
+    guide_bg_layer = (
+        'linear-gradient(180deg, rgba(11, 7, 26, 0.50) 0%, rgba(12, 16, 32, 0.58) 55%, rgba(8, 22, 18, 0.65) 100%), '
+        f'url("data:image/jpeg;base64,{_BG_B64}")'
+        if _BG_B64
+        else "linear-gradient(180deg, #0b071a 0%, #10182b 55%, #091d17 100%)"
+    )
+    guide_css = f"""
+<style>
+[data-testid="stAppViewContainer"] {{
+    background-image: {guide_bg_layer} !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}}
+.guide-banner {{
+    background: rgba(24, 14, 46, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2px solid #c084fc;
+    box-shadow: inset 0 0 0 2px #140826, 5px 5px 0px rgba(10, 4, 20, 0.85);
+    border-radius: 4px;
+    padding: 1.1rem 1.5rem;
+    margin-bottom: 1.4rem;
+}}
+.guide-title {{
+    font-family: 'Chakra Petch', 'Prompt', sans-serif;
+    font-size: clamp(1.65rem, 3vw, 2.3rem);
+    font-weight: 700;
+    color: #fef3c7;
+    text-shadow: 2px 2px 0px #160826;
+    margin: 0 0 0.25rem 0;
+}}
+.guide-sub {{
+    color: #cbd5e1;
+    font-size: 0.96rem;
+    margin: 0;
+}}
+.guide-card {{
+    background: rgba(14, 16, 34, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 6px;
+    padding: 1.25rem 1.3rem;
+    height: 100%;
+    min-height: 245px;
+    box-shadow: 5px 5px 0px rgba(8, 4, 18, 0.82);
+    color: #e2e8f0;
+    line-height: 1.7;
+    font-size: 0.95rem;
+}}
+.guide-card h3 {{
+    font-family: 'Chakra Petch', 'Prompt', sans-serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem 0;
+}}
+.guide-card ul {{
+    margin: 0;
+    padding-left: 1.15rem;
+}}
+.guide-card li {{
+    margin-bottom: 0.45rem;
+}}
+.guide-card-1 {{ border: 2px solid #38bdf8; }}
+.guide-card-1 h3 {{ color: #7dd3fc; }}
+.guide-card-2 {{ border: 2px solid #fb923c; }}
+.guide-card-2 h3 {{ color: #fdba74; }}
+.guide-card-3 {{ border: 2px solid #34d399; }}
+.guide-card-3 h3 {{ color: #6ee7b7; }}
+</style>
+"""
+    st.markdown(guide_css, unsafe_allow_html=True)
+
+    guide_header = """
+<div class="guide-banner">
+<div class="guide-title">📖 คู่มือการใช้งานง่ายๆ ใน 3 ขั้นตอน</div>
+<p class="guide-sub">อ่านจบใน 30 วินาที แล้วกดเริ่มจำลองไฟป่าได้เลย!</p>
+</div>
+"""
+    st.markdown(guide_header, unsafe_allow_html=True)
+
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.info(
-            "### 1️⃣ เลือกพื้นที่บนแผนที่\n"
-            "* เลือกอุทยานจากแถบซ้าย หรือพิมพ์ชื่ออำเภอ/ภูเขาในไทย\n"
-            "* **ย้ายกรอบสีส้ม:** คลิกตรงไหนก็ได้บนแผนที่\n"
-            "* **ย่อ-ขยายกรอบ:** พิมพ์ตัวเลข (กม.) ในช่องเหนือแผนที่ หรือกดปุ่ม **⬜** มุมซ้ายบนของแผนที่แล้วลากตีกรอบเอง"
+        st.markdown(
+            """
+<div class="guide-card guide-card-1">
+<h3>1️⃣ เลือกพื้นที่บนแผนที่</h3>
+<ul>
+<li>กดปุ่ม <b>»</b> มุมซ้ายบน เพื่อเลือกอุทยานหรือพิมพ์ชื่ออำเภอ/ภูเขาในไทย</li>
+<li><b>ย้ายกรอบสีส้ม:</b> คลิกตรงไหนก็ได้บนแผนที่</li>
+<li><b>ย่อ-ขยายกรอบ:</b> พิมพ์ตัวเลข (กม.) ในช่องเหนือแผนที่ หรือกดปุ่ม <b>⬜</b> มุมซ้ายบนของแผนที่แล้วลากตีกรอบเอง</li>
+</ul>
+</div>
+""",
+            unsafe_allow_html=True,
         )
     with c2:
-        st.warning(
-            "### 2️⃣ เลือกอากาศและทำแนวกันไฟ\n"
-            "* ใช้ **📡 อากาศจริงวันนี้** หรือลองกด **🔥 จำลองวันร้อนจัด-ลมแรง** เพื่อเทียบดู\n"
-            "* ติ๊ก **🛡️ ทำแนวกันไฟ** แล้วเลื่อนแถบเพื่อลองขวางไม่ให้ไฟลาม\n"
-            "* อยากเปลี่ยนจุดที่ไฟเริ่มไหม้? สลับปุ่มเหนือแผนที่เป็น **🔥 ย้ายจุดที่ไฟเริ่มไหม้** แล้วคลิกในกรอบสีส้ม"
+        st.markdown(
+            """
+<div class="guide-card guide-card-2">
+<h3>2️⃣ เลือกอากาศและทำแนวกันไฟ</h3>
+<ul>
+<li>ใช้ <b>📡 อากาศจริงวันนี้</b> หรือลองกด <b>🔥 จำลองวันร้อนจัด-ลมแรง</b> เพื่อเทียบดู</li>
+<li>ติ๊ก <b>🛡️ ทำแนวกันไฟ</b> แล้วเลื่อนแถบเพื่อลองขวางไม่ให้ไฟลาม</li>
+<li>อยากเปลี่ยนจุดที่ไฟเริ่มไหม้? สลับปุ่มเหนือแผนที่เป็น <b>🔥 ย้ายจุดที่ไฟเริ่มไหม้</b> แล้วคลิกในกรอบสีส้ม</li>
+</ul>
+</div>
+""",
+            unsafe_allow_html=True,
         )
     with c3:
-        st.success(
-            "### 3️⃣ กดเล่นดูไฟลาม\n"
-            "* เลื่อนลงใต้แผนที่แล้วกด **▶️ กดเล่นดูไฟลาม**\n"
-            "* 🟦 ฟ้า = แนวกันไฟ | 🟩 เขียว = ป่ายังไม่ไหม้\n"
-            "* 🟧 ส้ม = กำลังไหม้ | ⬛ ดำ = ไหม้ไปแล้ว\n"
-            "* กดแท็บ **📊 กราฟและโหลดไฟล์ข้อมูล** เพื่อดูกราฟและโหลดตารางไปเปิดใน Excel"
+        st.markdown(
+            """
+<div class="guide-card guide-card-3">
+<h3>3️⃣ กดเล่นดูไฟลาม</h3>
+<ul>
+<li>เลื่อนลงใต้แผนที่แล้วกด <b>▶️ กดเล่นดูไฟลาม</b></li>
+<li>🟦 ฟ้า = แนวกันไฟ &nbsp;|&nbsp; 🟩 เขียว = ป่ายังไม่ไหม้</li>
+<li>🟧 ส้ม = กำลังไหม้ &nbsp;|&nbsp; ⬛ ดำ = ไหม้ไปแล้ว</li>
+<li>กดแท็บ <b>📊 กราฟและโหลดไฟล์ข้อมูล</b> เพื่อดูกราฟและโหลดตารางไปเปิดใน Excel</li>
+</ul>
+</div>
+""",
+            unsafe_allow_html=True,
         )
 
+    st.markdown("<div style='height: 1.2rem;'></div>", unsafe_allow_html=True)
     b_go, b_back, _ = st.columns([1.2, 1.0, 2.0])
     b_go.button(
-        "🚀 ไปจำลองไฟป่าเลย",
+        "▶ เริ่มการใช้งานเลย",
         type="primary",
         use_container_width=True,
         on_click=navigate_to,
