@@ -678,14 +678,14 @@ if nav_page == "📖 คู่มือการใช้งาน":
     st.markdown("<div style='height: 1.2rem;'></div>", unsafe_allow_html=True)
     b_go, b_back, _ = st.columns([1.2, 1.0, 2.0])
     b_go.button(
-        "▶ เริ่มการใช้งานเลย",
+        "▶ เริ่มการใช้งาน",
         type="primary",
         use_container_width=True,
         on_click=navigate_to,
         args=("🔥 จำลองไฟป่า",),
     )
     b_back.button(
-        "⬅️ กลับหน้ายินดีต้อนรับ",
+        "⬅️ กลับหน้าแรก",
         use_container_width=True,
         on_click=navigate_to,
         args=("🏠 ยินดีต้อนรับ",),
