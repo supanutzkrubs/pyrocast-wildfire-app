@@ -1,7 +1,9 @@
+import os
 import io
 import re
 import csv
 import time
+import base64
 from datetime import datetime, timezone, timedelta
 import streamlit as st
 import numpy as np
@@ -19,7 +21,21 @@ st.set_page_config(
     page_title="เว็บจำลองไฟป่าประเทศไทย (ข้อมูลสด)",
     page_icon="🔥",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
+
+
+@st.cache_data
+def load_welcome_bg_base64() -> str:
+    img_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "assets",
+        "welcome_forest_bg.jpg",
+    )
+    if os.path.exists(img_path):
+        with open(img_path, "rb") as f:
+            return base64.b64encode(f.read()).decode("utf-8")
+    return ""
 
 # ตั้งค่าฟอนต์ภาษาไทยให้ Matplotlib แสดงผลคมชัดทั้งบน Windows และ Cloud
 plt.rcParams.update(
@@ -303,239 +319,187 @@ st.sidebar.divider()
 
 
 # ==========================================================
-# หน้า 1: หน้ายินดีต้อนรับล้วน (เลือกไปจำลองเลย หรือ อ่านคู่มือก่อน)
+# หน้า 1: หน้ายินดีต้อนรับสไตล์ Pixel Art ป่า (ไม่มีตัวละครทางซ้าย)
 # ==========================================================
 if nav_page == "🏠 ยินดีต้อนรับ":
-    welcome_css = """
+    bg_b64 = load_welcome_bg_base64()
+    if bg_b64:
+        bg_layer = (
+            'linear-gradient(90deg, rgba(11, 6, 26, 0.56) 0%, rgba(11, 6, 26, 0.24) 46%, rgba(11, 6, 26, 0.04) 78%), '
+            f'url("data:image/jpeg;base64,{bg_b64}")'
+        )
+    else:
+        bg_layer = "linear-gradient(180deg, #120926 0%, #3d1c4d 45%, #c2553a 75%, #0c2b21 100%)"
+
+    welcome_css = f"""
 <style>
-[data-testid="stAppViewContainer"] {
-    background:
-        radial-gradient(ellipse 72% 52% at 50% 108%, rgba(234, 88, 12, 0.30) 0%, rgba(154, 52, 18, 0.10) 45%, transparent 74%),
-        radial-gradient(circle at 18% 15%, rgba(251, 146, 60, 0.12) 0%, transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
-        linear-gradient(180deg, #060913 0%, #0b1120 55%, #160c09 100%) !important;
-}
-.block-container {
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Silkscreen:wght@400;700&display=swap');
+
+[data-testid="stHeader"] {{
+    background: rgba(0, 0, 0, 0) !important;
+}}
+[data-testid="stAppViewContainer"] {{
+    background-image: {bg_layer} !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    image-rendering: pixelated;
+}}
+.block-container {{
     padding-top: 3.8rem !important;
-    padding-bottom: 2.2rem !important;
-    max-width: 920px !important;
-}
-@keyframes welcomeFadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes emblemFloat {
-    0%, 100% { transform: translateY(0px); }
-    50%      { transform: translateY(-6px); }
-}
-@keyframes haloPulse {
-    0%, 100% { opacity: 0.55; transform: scale(1); }
-    50%      { opacity: 0.90; transform: scale(1.08); }
-}
-.welcome-card {
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    background: linear-gradient(155deg, rgba(15, 23, 42, 0.82) 0%, rgba(30, 18, 14, 0.78) 62%, rgba(67, 20, 7, 0.72) 100%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(251, 146, 60, 0.34);
-    border-radius: 28px;
-    padding: 2.7rem 2.2rem 2.2rem 2.2rem;
-    margin: 0.4rem auto 1.4rem auto;
-    box-shadow:
-        0 28px 80px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    animation: welcomeFadeUp 0.65s ease-out both;
-}
-.welcome-card::before {
-    content: "";
-    position: absolute;
-    top: -90px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 420px;
-    height: 180px;
-    background: radial-gradient(ellipse, rgba(249, 115, 22, 0.28) 0%, transparent 72%);
-    pointer-events: none;
-}
-.welcome-emblem-wrap {
-    position: relative;
-    width: 88px;
-    height: 88px;
-    margin: 0 auto 1.2rem auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: emblemFloat 4.2s ease-in-out infinite;
-}
-.welcome-emblem-halo {
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(249, 115, 22, 0.42) 0%, rgba(234, 88, 12, 0.08) 58%, transparent 72%);
-    animation: haloPulse 3.6s ease-in-out infinite;
-}
-.welcome-emblem {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    border-radius: 22px;
-    background: linear-gradient(145deg, rgba(249, 115, 22, 0.24), rgba(15, 23, 42, 0.85));
-    border: 1px solid rgba(253, 186, 116, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 12px 32px rgba(234, 88, 12, 0.30);
-}
-.welcome-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(249, 115, 22, 0.15);
-    border: 1px solid rgba(251, 146, 60, 0.45);
-    color: #fed7aa;
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    padding: 0.32rem 1.05rem;
-    border-radius: 999px;
-    margin-bottom: 1rem;
-}
-.welcome-live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #fb923c;
-    box-shadow: 0 0 10px #fb923c;
-    display: inline-block;
-}
-.welcome-title {
-    font-size: clamp(2.15rem, 4.3vw, 3.3rem);
-    font-weight: 800;
-    line-height: 1.22;
-    margin: 0 0 0.75rem 0;
-    background: linear-gradient(135deg, #ffffff 20%, #ffedd5 62%, #fb923c 100%);
+    padding-bottom: 2.5rem !important;
+    padding-left: clamp(1.5rem, 5vw, 4.5rem) !important;
+    padding-right: clamp(1.5rem, 4vw, 3.5rem) !important;
+    max-width: 1280px !important;
+}}
+@keyframes pixelSlideIn {{
+    from {{ opacity: 0; transform: translateX(-18px); }}
+    to   {{ opacity: 1; transform: translateX(0); }}
+}}
+.px-hero-wrap {{
+    text-align: left;
+    animation: pixelSlideIn 0.55s ease-out both;
+    margin-bottom: clamp(4.5rem, 15vh, 10.5rem);
+}}
+.px-kicker {{
+    font-family: 'Silkscreen', 'Chakra Petch', monospace;
+    font-size: clamp(0.95rem, 1.7vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #fde68a;
+    text-shadow: 2px 2px 0px #160928, -1px -1px 0px #160928, 2px -1px 0px #160928, -1px 2px 0px #160928;
+    margin-bottom: 0.35rem;
+}}
+.px-title {{
+    font-family: 'Chakra Petch', 'Prompt', sans-serif;
+    font-size: clamp(2.4rem, 4.8vw, 4.1rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 0.85rem 0;
+    background: linear-gradient(180deg, #fffbe6 0%, #fde047 38%, #f97316 78%, #b91c1c 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-}
-.welcome-desc {
-    color: #cbd5e1;
-    font-size: 1.08rem;
-    font-weight: 300;
-    line-height: 1.75;
-    max-width: 560px;
-    margin: 0 auto;
-}
-.choice-hint {
-    text-align: center;
-    background: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 16px;
-    padding: 0.9rem 1rem;
-    margin-bottom: 0.65rem;
-    color: #cbd5e1;
-    font-size: 0.9rem;
-    line-height: 1.5;
-}
-.choice-hint b {
-    color: #f8fafc;
-    font-size: 0.98rem;
-}
-.welcome-footer {
-    text-align: center;
-    color: #94a3b8;
-    font-size: 0.84rem;
-    margin-top: 1.5rem;
-}
-div.stButton > button {
-    padding: 0.82rem 1.4rem !important;
-    font-size: 1.06rem !important;
-    border-radius: 14px !important;
-}
+    filter:
+        drop-shadow(0px 4px 0px #160826)
+        drop-shadow(3px 0px 0px #160826)
+        drop-shadow(-2px 0px 0px #160826)
+        drop-shadow(0px -2px 0px #160826);
+}}
+.px-subbox {{
+    display: inline-block;
+    font-family: 'Chakra Petch', 'Prompt', sans-serif;
+    font-size: clamp(0.95rem, 1.45vw, 1.2rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fef3c7;
+    background: rgba(34, 15, 58, 0.90);
+    border: 3px solid #a855f7;
+    box-shadow:
+        inset 0 0 0 2px #140826,
+        5px 5px 0px rgba(10, 4, 20, 0.92);
+    border-radius: 2px;
+    padding: 0.45rem 1.2rem;
+}}
+.px-menu-label {{
+    font-family: 'Silkscreen', 'Chakra Petch', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: #fde68a;
+    text-shadow: 2px 2px 0px #0f071c;
+    margin-bottom: 0.55rem;
+    animation: pixelSlideIn 0.7s ease-out both;
+}}
+div.stButton > button {{
+    font-family: 'Chakra Petch', 'Prompt', sans-serif !important;
+    font-size: 1.18rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
+    padding: 0.88rem 1.35rem !important;
+    border-radius: 2px !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease !important;
+}}
+div.stButton > button[kind="primary"],
+div.stButton > button[data-testid="stBaseButton-primary"] {{
+    background: linear-gradient(180deg, #f59e0b 0%, #ea580c 58%, #b91c1c 100%) !important;
+    color: #fffbeb !important;
+    border: 3px solid #fef08a !important;
+    box-shadow:
+        inset 0 0 0 2px rgba(67, 20, 7, 0.55),
+        5px 5px 0px #0f071c !important;
+    text-shadow: 2px 2px 0px rgba(30, 8, 5, 0.85) !important;
+}}
+div.stButton > button[kind="primary"]:hover,
+div.stButton > button[data-testid="stBaseButton-primary"]:hover {{
+    transform: translate(-2px, -2px) !important;
+    box-shadow:
+        inset 0 0 0 2px rgba(67, 20, 7, 0.55),
+        7px 7px 0px #0f071c !important;
+    filter: brightness(1.08);
+}}
+div.stButton > button[kind="primary"]:active,
+div.stButton > button[data-testid="stBaseButton-primary"]:active {{
+    transform: translate(2px, 2px) !important;
+    box-shadow: 2px 2px 0px #0f071c !important;
+}}
 div.stButton > button[kind="secondary"],
-div.stButton > button[data-testid="stBaseButton-secondary"] {
-    background: rgba(15, 23, 42, 0.72) !important;
-    border: 1px solid rgba(251, 146, 60, 0.38) !important;
-    color: #f8fafc !important;
-    transition: all 0.2s ease !important;
-}
+div.stButton > button[data-testid="stBaseButton-secondary"] {{
+    background: rgba(25, 13, 46, 0.90) !important;
+    color: #fef3c7 !important;
+    border: 3px solid #c084fc !important;
+    box-shadow:
+        inset 0 0 0 2px #120720,
+        5px 5px 0px #090412 !important;
+    text-shadow: 2px 2px 0px #090412 !important;
+}}
 div.stButton > button[kind="secondary"]:hover,
-div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
-    background: rgba(30, 41, 59, 0.92) !important;
-    border-color: rgba(251, 146, 60, 0.75) !important;
-    transform: translateY(-2px) !important;
-}
+div.stButton > button[data-testid="stBaseButton-secondary"]:hover {{
+    background: rgba(45, 22, 78, 0.95) !important;
+    border-color: #fde68a !important;
+    color: #ffffff !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow:
+        inset 0 0 0 2px #120720,
+        7px 7px 0px #090412 !important;
+}}
+div.stButton > button[kind="secondary"]:active,
+div.stButton > button[data-testid="stBaseButton-secondary"]:active {{
+    transform: translate(2px, 2px) !important;
+    box-shadow: 2px 2px 0px #090412 !important;
+}}
 </style>
 """
     st.markdown(welcome_css, unsafe_allow_html=True)
 
-    welcome_html = """
-<div class="welcome-card">
-<div class="welcome-emblem-wrap">
-<div class="welcome-emblem-halo"></div>
-<div class="welcome-emblem">
-<svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="flameGrad" x1="24" y1="6" x2="24" y2="38" gradientUnits="userSpaceOnUse">
-<stop offset="0%" stop-color="#FEF08A"/>
-<stop offset="48%" stop-color="#FB923C"/>
-<stop offset="100%" stop-color="#DC2626"/>
-</linearGradient>
-<linearGradient id="mntGrad" x1="8" y1="30" x2="40" y2="42" gradientUnits="userSpaceOnUse">
-<stop offset="0%" stop-color="#34D399"/>
-<stop offset="100%" stop-color="#059669"/>
-</linearGradient>
-</defs>
-<ellipse cx="24" cy="24" rx="20" ry="9" transform="rotate(-24 24 24)" stroke="#FDBA74" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="3 3"/>
-<circle cx="39" cy="15" r="2.4" fill="#FDE68A"/>
-<path d="M24.6 7C25.5 13.2 21.4 16.4 20.5 19.6C19.6 22.8 21.4 25.4 21.4 25.4C19.2 24.4 18.2 21.8 18.7 18.9C15.1 21.7 13.5 25.6 14.3 29.8C15.2 34.4 19.3 37.2 24.1 37.2C29.7 37.2 34 32.8 34 27.1C34 20.4 28.4 15.8 24.6 7Z" fill="url(#flameGrad)"/>
-<path d="M24.2 22.2C24.8 25.1 22.9 26.8 22.6 28.6C22.2 30.8 23.8 32.8 25.8 32.8C27.9 32.8 29.5 31.1 29.5 28.8C29.5 26 26.4 24.7 24.2 22.2Z" fill="#FEF9C3" fill-opacity="0.9"/>
-<path d="M7 40L15.8 29.5L22.5 36.2L29.2 30.2L41 40H7Z" fill="url(#mntGrad)" fill-opacity="0.92"/>
-</svg>
-</div>
-</div>
-<div class="welcome-eyebrow"><span class="welcome-live-dot"></span>เว็บจำลองไฟป่าประเทศไทย</div>
-<div class="welcome-title">ยินดีต้อนรับเข้าสู่ Website</div>
-<p class="welcome-desc">
-เลือกได้เลยว่าคุณอยากเข้าไปลองจำลองไฟป่าทันที<br/>
-หรืออยากอ่านคู่มือการใช้งานสั้นๆ ก่อนเริ่มใช้งาน
-</p>
+    hero_html = """
+<div class="px-hero-wrap">
+<div class="px-kicker">THAILAND FOREST SIMULATOR</div>
+<div class="px-title">ยินดีต้อนรับเข้าสู่ Website</div>
+<div class="px-subbox">🌲 เว็บจำลองไฟป่าประเทศไทย • ภาพดาวเทียมสด Himawari-9 🌲</div>
 </div>
 """
-    st.markdown(welcome_html, unsafe_allow_html=True)
+    st.markdown(hero_html, unsafe_allow_html=True)
 
-    _, col_sim, col_guide, _ = st.columns([0.45, 1.5, 1.5, 0.45])
-    with col_sim:
-        st.markdown(
-            '<div class="choice-hint"><b>🔥 เริ่มใช้งานทันที</b><br/>เข้าหน้าแผนที่ดาวเทียมและลองจำลองไฟป่าได้เลย</div>',
-            unsafe_allow_html=True,
-        )
+    col_menu, _ = st.columns([0.85, 1.85])
+    with col_menu:
+        st.markdown('<div class="px-menu-label">▶ SELECT MENU</div>', unsafe_allow_html=True)
         st.button(
-            "🚀 ไปจำลองไฟป่าเลย",
+            "▶  1. เริ่มการใช้งาน",
             type="primary",
             use_container_width=True,
             on_click=navigate_to,
             args=("🔥 จำลองไฟป่า",),
         )
-    with col_guide:
-        st.markdown(
-            '<div class="choice-hint"><b>📖 เพิ่งเข้ามาครั้งแรก</b><br/>อ่านคู่มือสั้นๆ 3 ขั้นตอน จบใน 30 วินาที</div>',
-            unsafe_allow_html=True,
-        )
         st.button(
-            "📖 อ่านคู่มือก่อน",
+            "📖  2. คู่มือการใช้งาน",
             type="secondary",
             use_container_width=True,
             on_click=navigate_to,
             args=("📖 คู่มือการใช้งาน",),
         )
-
-    st.markdown(
-        '<div class="welcome-footer">🌿 เว็บไซต์จำลองไฟป่าประเทศไทย • ใช้ภาพดาวเทียม Himawari-9 และอากาศจริงวันนี้</div>',
-        unsafe_allow_html=True,
-    )
     st.stop()
 
 
@@ -937,7 +901,7 @@ def render_live_dashboard():
                 <span style="color:#fdba74;font-size:0.9rem;margin-left:10px;">📍 {st.session_state['target_label']}</span>
             </div>
             <div style="font-size:0.85rem;color:#e2e8f0;">
-                🛰️ ภาพดาวเทียม Himawari-9: <b>{hima_time_th}</b> &nbsp;|&nbsp; ⏱️ อัปเดต {sync_time} น.
+                👈 กดปุ่ม <b>»</b> ซ้ายบนเพื่อตั้งค่า &nbsp;|&nbsp; 🛰️ ภาพดาวเทียม Himawari-9: <b>{hima_time_th}</b> &nbsp;|&nbsp; ⏱️ อัปเดต {sync_time} น.
             </div>
         </div>
         """,
