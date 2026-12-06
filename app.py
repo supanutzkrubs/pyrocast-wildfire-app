@@ -177,6 +177,13 @@ st.markdown(
         border-radius: 14px;
         padding: 0.75rem 1.05rem 1rem 1.05rem;
     }}
+    @keyframes tabFadeSlide {{
+        from {{ opacity: 0; transform: translateY(10px); }}
+        to   {{ opacity: 1; transform: none; }}
+    }}
+    div[data-testid="stTabs"] [role="tabpanel"] {{
+        animation: tabFadeSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -356,6 +363,63 @@ nav_page = st.sidebar.radio(
     key="nav_page",
     label_visibility="collapsed",
 )
+
+# อนิเมชันสลับหน้าต่างนุ่มนวล (เล่นอัตโนมัติทุกครั้งที่เปลี่ยนหน้า ไม่กระพริบเวลาเลื่อนแถบตั้งค่า)
+if "page_transition_id" not in st.session_state:
+    st.session_state["page_transition_id"] = 0
+page_just_changed = st.session_state.get("last_rendered_page") != nav_page
+if page_just_changed:
+    st.session_state["page_transition_id"] += 1
+    st.session_state["last_rendered_page"] = nav_page
+
+if page_just_changed:
+    tid = st.session_state["page_transition_id"]
+    st.markdown(
+        f"""
+<style>
+@keyframes pageGlide_{tid} {{
+    0%   {{ opacity: 0; transform: translateY(20px) scale(0.992); }}
+    100% {{ opacity: 1; transform: none; }}
+}}
+@keyframes veilFade_{tid} {{
+    0%   {{ opacity: 0.88; visibility: visible; }}
+    45%  {{ opacity: 0.35; visibility: visible; }}
+    100% {{ opacity: 0; visibility: hidden; }}
+}}
+@keyframes sweepBar_{tid} {{
+    0%   {{ transform: translateX(-110%); opacity: 0.95; }}
+    70%  {{ opacity: 0.85; }}
+    100% {{ transform: translateX(115%); opacity: 0; }}
+}}
+.block-container {{
+    animation: pageGlide_{tid} 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}}
+.px-transition-veil-{tid} {{
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, rgba(249, 115, 22, 0.22) 0%, rgba(17, 9, 34, 0.92) 70%);
+    animation: veilFade_{tid} 0.54s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}}
+.px-transition-sweep-{tid} {{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 4px;
+    z-index: 99999;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, #c084fc 28%, #fde047 65%, #f97316 88%, transparent 100%);
+    box-shadow: 0 0 18px rgba(251, 146, 60, 0.9);
+    animation: sweepBar_{tid} 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+</style>
+<div class="px-transition-veil-{tid}"></div>
+<div class="px-transition-sweep-{tid}"></div>
+""",
+        unsafe_allow_html=True,
+    )
 
 
 # ==========================================================
@@ -611,15 +675,19 @@ if nav_page == "📖 คู่มือการใช้งาน":
 .guide-card li {{
     margin-bottom: 0.45rem;
 }}
-.guide-card-1 {{ border: 2px solid #38bdf8; }}
+@keyframes guideCardPop {{
+    from {{ opacity: 0; transform: translateY(16px); }}
+    to   {{ opacity: 1; transform: none; }}
+}}
+.guide-card-1 {{ border: 2px solid #38bdf8; animation: guideCardPop 0.48s ease-out 0.08s both; }}
 .guide-card-1 h3 {{ color: #7dd3fc; }}
-.guide-card-2 {{ border: 2px solid #fb923c; }}
+.guide-card-2 {{ border: 2px solid #fb923c; animation: guideCardPop 0.48s ease-out 0.16s both; }}
 .guide-card-2 h3 {{ color: #fdba74; }}
-.guide-card-3 {{ border: 2px solid #34d399; }}
+.guide-card-3 {{ border: 2px solid #34d399; animation: guideCardPop 0.48s ease-out 0.24s both; }}
 .guide-card-3 h3 {{ color: #6ee7b7; }}
-.guide-card-fire {{ border: 2px solid #f97316; min-height: 290px; }}
+.guide-card-fire {{ border: 2px solid #f97316; min-height: 290px; animation: guideCardPop 0.52s ease-out 0.30s both; }}
 .guide-card-fire h3 {{ color: #fdba74; }}
-.guide-card-risk {{ border: 2px solid #c084fc; min-height: 290px; }}
+.guide-card-risk {{ border: 2px solid #c084fc; min-height: 290px; animation: guideCardPop 0.52s ease-out 0.38s both; }}
 .guide-card-risk h3 {{ color: #e9d5ff; }}
 .guide-section-title {{
     font-family: 'Chakra Petch', 'Prompt', sans-serif;
