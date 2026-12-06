@@ -117,6 +117,7 @@ st.markdown(
         border-radius: 12px;
         padding: 0.85rem 1rem;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+        height: 100%;
     }}
     div[data-testid="stMetric"] label {{
         color: #cbd5e1 !important;
@@ -125,12 +126,57 @@ st.markdown(
     div[data-testid="stMetricValue"] {{
         font-size: 1.55rem !important;
         line-height: 1.25 !important;
+        white-space: normal !important;
+        overflow: visible !important;
     }}
-    div[data-testid="stMetricDelta"] {{
+    div[data-testid="stMetricDelta"],
+    div[data-testid="stMetricDelta"] * {{
         font-size: 0.84rem !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.4 !important;
     }}
     div[data-testid="stMetricDelta"] svg {{
         display: none !important;
+    }}
+    .kpi-card {{
+        background: rgba(14, 18, 36, 0.86);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(251, 146, 60, 0.26);
+        border-radius: 12px;
+        padding: 0.9rem 1.05rem;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+        height: 100%;
+        min-height: 128px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }}
+    .kpi-label {{
+        color: #cbd5e1;
+        font-size: 0.86rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }}
+    .kpi-value {{
+        color: #ffffff;
+        font-size: 1.55rem;
+        font-weight: 700;
+        line-height: 1.25;
+        margin-bottom: 0.45rem;
+    }}
+    .kpi-sub {{
+        background: rgba(30, 41, 59, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 8px;
+        padding: 0.35rem 0.65rem;
+        color: #e2e8f0;
+        font-size: 0.82rem;
+        line-height: 1.48;
+        word-break: break-word;
     }}
     button[kind="primary"],
     button[data-testid="stBaseButton-primary"] {{
@@ -907,7 +953,7 @@ def on_new_seed():
 
 
 # ปุ่มสลับหน้าด้านบนสุด (กดกลับหน้าแรกหรือไปอ่านคู่มือได้ทันทีไม่ต้องเปิดแถบซ้าย)
-nav_c1, nav_c2, _ = st.columns([0.9, 1.1, 4.5])
+nav_c1, nav_c2, _ = st.columns([1.2, 1.85, 3.6])
 nav_c1.button(
     "🏠 หน้าแรก",
     use_container_width=True,
@@ -1204,7 +1250,7 @@ def render_live_dashboard():
         saved_ha, saved_pct, no_fb_likely = 0.0, 0.0, likely_case_ha
 
     cache_bucket = int(time.time() // 300)
-    sync_time = datetime.now().strftime("%H:%M")
+    sync_time = datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M")
 
     # แถบหัวข้อแบบกระชับ (ไม่กินพื้นที่หน้าจอ)
     st.markdown(
@@ -1222,34 +1268,53 @@ def render_live_dashboard():
         unsafe_allow_html=True,
     )
 
-    # การ์ดสรุป 3 ช่องหลัก อ่านเข้าใจทันทีใน 1 วินาที
+    # การ์ดสรุป 3 ช่องหลัก (แสดงข้อความครบทุกคำ ไม่ตัดตกหล่น)
     k1, k2, k3 = st.columns(3)
-    k1.metric(
-        "🌡️ อากาศตอนนี้และความเสี่ยง",
-        f"{temp_c:.1f} °C • ชื้น {humidity:.0f}%",
-        f"{danger_label} • ลม {wind_speed:.1f} ม./วิ พัดไปทาง{wind_compass}",
-        delta_color="off",
-    )
-    k2.metric(
-        f"🔥 พื้นที่ที่ไฟน่าจะไหม้ ({forecast_hours} ชม.)",
-        f"{likely_case_ha * 6.25:,.0f} ไร่",
-        f"ประมาณ {likely_case_ha:.1f} เฮกตาร์ (ตั้งแต่ {best_case_ha * 6.25:,.0f}–{worst_case_ha * 6.25:,.0f} ไร่)",
-        delta_color="off",
-    )
-    if add_firebreak:
-        k3.metric(
-            "🛡️ ป่าที่แนวกันไฟช่วยกันไว้ได้",
-            f"{saved_ha * 6.25:,.0f} ไร่",
-            f"ลดพื้นที่ไฟไหม้ได้ {saved_pct:.1f}% • ควัน PM2.5 ลอยไปทาง{wind_compass}",
-            delta_color="off",
+    with k1:
+        st.markdown(
+            f"""
+<div class="kpi-card">
+<div class="kpi-label">🌡️ อากาศตอนนี้และความเสี่ยง</div>
+<div class="kpi-value">{temp_c:.1f} °C • ชื้น {humidity:.0f}%</div>
+<div class="kpi-sub">{danger_label} • ลม {wind_speed:.1f} ม./วิ<br/>พัดไปทาง{wind_compass}</div>
+</div>
+""",
+            unsafe_allow_html=True,
         )
-    else:
-        k3.metric(
-            "💨 ทิศที่ควัน PM2.5 ลอยไป",
-            wind_compass,
-            "ยังไม่ได้ทำแนวกันไฟ (เปิดได้ใต้แผนที่)",
-            delta_color="off",
+    with k2:
+        st.markdown(
+            f"""
+<div class="kpi-card">
+<div class="kpi-label">🔥 พื้นที่ที่ไฟน่าจะไหม้ ({forecast_hours} ชม.)</div>
+<div class="kpi-value">{likely_case_ha * 6.25:,.0f} ไร่</div>
+<div class="kpi-sub">ประมาณ {likely_case_ha:.1f} เฮกตาร์<br/>ช่วง {best_case_ha * 6.25:,.0f}–{worst_case_ha * 6.25:,.0f} ไร่</div>
+</div>
+""",
+            unsafe_allow_html=True,
         )
+    with k3:
+        if add_firebreak:
+            st.markdown(
+                f"""
+<div class="kpi-card">
+<div class="kpi-label">🛡️ ป่าที่แนวกันไฟช่วยกันไว้ได้</div>
+<div class="kpi-value">{saved_ha * 6.25:,.0f} ไร่</div>
+<div class="kpi-sub">ลดพื้นที่ไฟไหม้ได้ {saved_pct:.1f}%<br/>ควัน PM2.5 ลอยไปทาง{wind_compass}</div>
+</div>
+""",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f"""
+<div class="kpi-card">
+<div class="kpi-label">💨 ทิศที่ควัน PM2.5 ลอยไป</div>
+<div class="kpi-value">{wind_compass}</div>
+<div class="kpi-sub">ยังไม่ได้ทำแนวกันไฟ<br/>(เปิดใช้งานได้ใต้แผนที่)</div>
+</div>
+""",
+                unsafe_allow_html=True,
+            )
 
     # จัดหน้าจอเป็น 3 แท็บสะอาดตา ไม่ต้องเลื่อนยาว!
     main_tab1, main_tab2, main_tab3 = st.tabs(
