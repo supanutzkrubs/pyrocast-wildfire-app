@@ -16,7 +16,7 @@ from streamlit_folium import st_folium
 # ตั้งค่าหน้าเว็บและธีมสีเข้มที่ใช้งานง่าย
 # ==========================================================
 st.set_page_config(
-    page_title="ระบบจำลองไฟป่าประเทศไทยแบบเรียลไทม์",
+    page_title="เว็บจำลองไฟป่าประเทศไทย (ข้อมูลสด)",
     page_icon="🔥",
     layout="wide",
 )
@@ -172,22 +172,22 @@ PRESET_PLACES = {
 }
 
 HIMAWARI_LAYERS = {
-    "Himawari-9 แสงปกติ (Band 3)": (
+    "ภาพเมฆและท้องฟ้าจริง (Himawari-9)": (
         "Himawari_AHI_Band3_Red_Visible_1km",
         "GoogleMapsCompatible_Level7",
         7,
     ),
-    "Himawari-9 อินฟราเรดความร้อน (Band 13)": (
+    "ภาพความร้อนอินฟราเรด (Himawari-9)": (
         "Himawari_AHI_Band13_Clean_Infrared",
         "GoogleMapsCompatible_Level6",
         6,
     ),
-    "Himawari-9 มวลอากาศ (Air Mass)": (
+    "ภาพกลุ่มอากาศและลม (Himawari-9)": (
         "Himawari_AHI_Air_Mass",
         "GoogleMapsCompatible_Level6",
         6,
     ),
-    "ปิดชั้นข้อมูล Himawari-9 (ดูพื้นดินชัดๆ)": None,
+    "ปิดภาพดาวเทียม (ดูพื้นดินชัดๆ)": None,
 }
 
 
@@ -337,16 +337,16 @@ st.sidebar.divider()
 
 
 # ==========================================================
-# หน้า 1: หน้าแรก (OPENING) — สะอาด ชัดเจน กดเริ่มได้ทันที
+# หน้า 1: หน้าแรก — สะอาด ชัดเจน กดเริ่มได้ทันที
 # ==========================================================
 if nav_page == "🏠 หน้าแรก":
     st.markdown(
         """
         <div class="hero-banner">
-            <div class="hero-badge">🛰️ ดาวเทียม HIMAWARI-9 &bull; ความสูง SRTM 3 มิติ &bull; ตารางคณิตศาสตร์ 25×25</div>
-            <div class="hero-title">🔥 ระบบจำลองการลุกลามของไฟป่าประเทศไทยแบบเรียลไทม์</div>
+            <div class="hero-badge">🛰️ ภาพดาวเทียม HIMAWARI-9 &bull; แผนที่ภูเขา 3 มิติ &bull; ตารางจำลอง 25×25 ช่อง</div>
+            <div class="hero-title">🔥 เว็บจำลองไฟป่าประเทศไทย (ข้อมูลสด)</div>
             <p class="hero-sub">
-                เลือกพื้นที่ป่าในประเทศไทย ดูสภาพอากาศจริงตอนนี้ และจำลองการลุกลามของไฟป่าพร้อมทดสอบแนวกันไฟได้ใน 3 ขั้นตอนง่ายๆ
+                เลือกพื้นที่ป่าในไทย ดูอากาศจริงตอนนี้ และลองจำลองดูว่าไฟป่าจะลามไปทางไหน พร้อมลองทำแนวกันไฟได้ใน 3 ขั้นตอนง่ายๆ
             </p>
         </div>
         """,
@@ -362,7 +362,7 @@ if nav_page == "🏠 หน้าแรก":
         args=("🔥 จำลองไฟป่า",),
     )
     c_btn2.button(
-        "📖 อ่านวิธีใช้งานสั้นๆ",
+        "📖 อ่านวิธีใช้สั้นๆ",
         use_container_width=True,
         on_click=navigate_to,
         args=("📖 วิธีใช้งาน",),
@@ -371,19 +371,19 @@ if nav_page == "🏠 หน้าแรก":
     st.markdown("### ✨ ใช้งานง่ายแค่ 3 ขั้นตอน")
     st1, st2, st3 = st.columns(3)
     st1.markdown(
-        '<div class="step-card"><h4>1️⃣ เลือกพื้นที่ในไทย</h4><span style="color:#cbd5e1;">เลือกจากรายการอุทยาน พิมพ์ชื่อสถานที่ หรือ <b>คลิกบนแผนที่</b> เพื่อย้ายกรอบสีส้มได้ทันที</span></div>',
+        '<div class="step-card"><h4>1️⃣ เลือกพื้นที่ในไทย</h4><span style="color:#cbd5e1;">เลือกจากรายชื่ออุทยาน พิมพ์ชื่อสถานที่ หรือ <b>คลิกบนแผนที่</b> เพื่อย้ายกรอบสีส้มได้เลย</span></div>',
         unsafe_allow_html=True,
     )
     st2.markdown(
-        '<div class="step-card"><h4>2️⃣ เลือกสภาพอากาศ</h4><span style="color:#cbd5e1;">ใช้อากาศจริงวันนี้จาก <b>Open-Meteo</b> หรือกดปุ่ม <b>จำลองฤดูแล้งวิกฤต</b> ได้ใน 1 คลิก</span></div>',
+        '<div class="step-card"><h4>2️⃣ เลือกสภาพอากาศ</h4><span style="color:#cbd5e1;">ใช้อากาศจริงวันนี้แบบอัตโนมัติ หรือกดปุ่ม <b>จำลองวันร้อนจัด-ลมแรง</b> ได้ใน 1 คลิก</span></div>',
         unsafe_allow_html=True,
     )
     st3.markdown(
-        '<div class="step-card"><h4>3️⃣ กดเล่นดูไฟลุกลาม</h4><span style="color:#cbd5e1;">ดูภาพไฟลุกลามทีละช่วงเวลาบนตาราง <b>25×25</b> พร้อมวัดว่าแนวกันไฟช่วยรักษาป่าได้กี่ไร่</span></div>',
+        '<div class="step-card"><h4>3️⃣ กดเล่นดูไฟลาม</h4><span style="color:#cbd5e1;">ดูภาพไฟลามทีละช่วงเวลาบนตาราง <b>25×25 ช่อง</b> พร้อมดูว่าแนวกันไฟช่วยกันไฟได้กี่ไร่</span></div>',
         unsafe_allow_html=True,
     )
 
-    st.markdown("### 📡 สภาพอากาศพื้นที่ป่าสำคัญในประเทศไทย (เรียลไทม์)")
+    st.markdown("### 📡 อากาศจริงตอนนี้ตามป่าสำคัญในไทย")
     thai_spots = [
         ("ดอยสุเทพ-ปุย (เชียงใหม่)", 18.8048, 98.9215),
         ("ดอยอินทนนท์ (เชียงใหม่)", 18.5885, 98.4875),
@@ -394,27 +394,27 @@ if nav_page == "🏠 หน้าแรก":
     for name, t_lat, t_lon in thai_spots:
         w = fetch_live_weather(t_lat, t_lon)
         danger = (
-            "🔴 เสี่ยงสูง"
+            "🔴 เสี่ยงมาก"
             if w["humidity"] < 45 and w["wind_speed"] >= 4
-            else ("🟡 เสี่ยงปานกลาง" if w["humidity"] < 65 else "🟢 เสี่ยงต่ำ")
+            else ("🟡 เสี่ยงปานกลาง" if w["humidity"] < 65 else "🟢 เสี่ยงน้อย")
         )
         live_rows.append(
             {
-                "พื้นที่ป่า": name,
+                "สถานที่": name,
                 "อุณหภูมิ (°C)": f"{w['temp_c']:.1f}",
-                "ความเร็วลม (ม./วิ)": f"{w['wind_speed']:.1f}",
+                "แรงลม (ม./วิ)": f"{w['wind_speed']:.1f}",
                 "ความชื้น": f"{w['humidity']:.0f}%",
-                "ระดับความเสี่ยง": danger,
+                "โอกาสเกิดไฟ": danger,
             }
         )
     st.dataframe(live_rows, use_container_width=True, hide_index=True)
 
-    st.markdown("### 🌍 สอดคล้องกับเป้าหมาย UN SDGs")
+    st.markdown("### 🌍 โครงงานนี้ช่วยโลกได้อย่างไร (UN SDGs)")
     g1, g2, g3, g4 = st.columns(4)
-    g1.markdown('<div class="sdg-card"><b>🌍 SDG 13</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">เตือนภัยไฟป่าฟรีจากดาวเทียม</span></div>', unsafe_allow_html=True)
-    g2.markdown('<div class="sdg-card"><b>🌲 SDG 15</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">วางแผนแนวกันไฟปกป้องป่า</span></div>', unsafe_allow_html=True)
-    g3.markdown('<div class="sdg-card"><b>🏘️ SDG 11</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">เตือนภัยชุมชนและเส้นทางอพยพ</span></div>', unsafe_allow_html=True)
-    g4.markdown('<div class="sdg-card"><b>🏥 SDG 3</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">พยากรณ์ทิศทางฝุ่น PM2.5</span></div>', unsafe_allow_html=True)
+    g1.markdown('<div class="sdg-card"><b>🌍 SDG 13</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">เตือนภัยไฟป่าฟรีจากภาพดาวเทียม</span></div>', unsafe_allow_html=True)
+    g2.markdown('<div class="sdg-card"><b>🌲 SDG 15</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">ช่วยวางแผนทำแนวกันไฟรักษาป่า</span></div>', unsafe_allow_html=True)
+    g3.markdown('<div class="sdg-card"><b>🏘️ SDG 11</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">ช่วยเตือนชาวบ้านและเตรียมเส้นทางหนีไฟ</span></div>', unsafe_allow_html=True)
+    g4.markdown('<div class="sdg-card"><b>🏥 SDG 3</b><br/><span style="color:#cbd5e1;font-size:0.86rem;">บอกทิศที่ฝุ่นควัน PM2.5 จะลอยไป</span></div>', unsafe_allow_html=True)
     st.stop()
 
 
@@ -427,24 +427,24 @@ if nav_page == "📖 วิธีใช้งาน":
     with c1:
         st.info(
             "### 1️⃣ เลือกพื้นที่บนแผนที่\n"
-            "* เลือกอุทยานจากแถบซ้าย หรือพิมพ์ชื่อสถานที่ในไทย\n"
+            "* เลือกอุทยานจากแถบซ้าย หรือพิมพ์ชื่ออำเภอ/ภูเขาในไทย\n"
             "* **ย้ายกรอบสีส้ม:** คลิกตรงไหนก็ได้บนแผนที่\n"
-            "* **เปลี่ยนขนาดกรอบ:** พิมพ์ตัวเลข (กม.) ในช่องเหนือแผนที่ หรือกดปุ่ม **⬜** มุมซ้ายบนของแผนที่เพื่อลากวาดกรอบเอง"
+            "* **ย่อ-ขยายกรอบ:** พิมพ์ตัวเลข (กม.) ในช่องเหนือแผนที่ หรือกดปุ่ม **⬜** มุมซ้ายบนของแผนที่แล้วลากตีกรอบเอง"
         )
     with c2:
         st.warning(
-            "### 2️⃣ เลือกอากาศและแนวกันไฟ\n"
-            "* ใช้ **📡 อากาศจริงวันนี้** หรือลองกด **🔥 จำลองฤดูแล้งวิกฤต** เพื่อดูความต่าง\n"
-            "* ติ๊ก **🛡️ วางแนวกันไฟ** แล้วเลื่อนแถบเพื่อทดสอบสกัดไฟป่า\n"
-            "* อยากย้ายจุดเริ่มไฟ? สลับโหมดบนแผนที่เป็น **🔥 ย้ายจุดเกิดไฟ** แล้วคลิกในกรอบสีส้ม"
+            "### 2️⃣ เลือกอากาศและทำแนวกันไฟ\n"
+            "* ใช้ **📡 อากาศจริงวันนี้** หรือลองกด **🔥 จำลองวันร้อนจัด-ลมแรง** เพื่อเทียบดู\n"
+            "* ติ๊ก **🛡️ ทำแนวกันไฟ** แล้วเลื่อนแถบเพื่อลองขวางไม่ให้ไฟลาม\n"
+            "* อยากเปลี่ยนจุดที่ไฟเริ่มไหม้? สลับปุ่มเหนือแผนที่เป็น **🔥 ย้ายจุดที่ไฟเริ่มไหม้** แล้วคลิกในกรอบสีส้ม"
         )
     with c3:
         st.success(
-            "### 3️⃣ กดเล่นดูผลลัพธ์\n"
-            "* เลื่อนลงด้านล่างแผนที่แล้วกด **▶️ เล่นแอนิเมชันการลุกลาม**\n"
-            "* 🟦 ฟ้า = แนวกันไฟ | 🟩 เขียว = ป่าปลอดภัย\n"
-            "* 🟧 ส้ม = กำลังไหม้ | ⬛ ดำ = ไหม้แล้ว\n"
-            "* กดแท็บ **📊 กราฟและรายงานข้อมูล** เพื่อดูกราฟและดาวน์โหลด CSV"
+            "### 3️⃣ กดเล่นดูไฟลาม\n"
+            "* เลื่อนลงใต้แผนที่แล้วกด **▶️ กดเล่นดูไฟลาม**\n"
+            "* 🟦 ฟ้า = แนวกันไฟ | 🟩 เขียว = ป่ายังไม่ไหม้\n"
+            "* 🟧 ส้ม = กำลังไหม้ | ⬛ ดำ = ไหม้ไปแล้ว\n"
+            "* กดแท็บ **📊 กราฟและโหลดไฟล์ข้อมูล** เพื่อดูกราฟและโหลดตารางไปเปิดใน Excel"
         )
 
     st.button(
@@ -494,17 +494,17 @@ if "sim_seed" not in st.session_state:
 
 # ---- ขั้นที่ 1: เลือกสถานที่ ----
 st.sidebar.subheader("1️⃣ เลือกสถานที่")
-place_choice = st.sidebar.selectbox("พื้นที่ป่าแนะนำ:", preset_keys)
+place_choice = st.sidebar.selectbox("เลือกป่าแนะนำ:", preset_keys)
 if place_choice != st.session_state["last_preset"]:
     st.session_state["last_preset"] = place_choice
     st.session_state["target_lat"], st.session_state["target_lon"] = PRESET_PLACES[place_choice]
     st.session_state["target_label"] = place_choice
 
 search_query = st.sidebar.text_input(
-    "ค้นหาชื่อสถานที่ในไทย:",
+    "พิมพ์ชื่อสถานที่ในไทย:",
     placeholder="เช่น เชียงดาว, ปาย, เขาค้อ",
 )
-if st.sidebar.button("🔍 ย้ายแผนที่ไปจุดนี้", use_container_width=True):
+if st.sidebar.button("🔍 ไปยังสถานที่นี้", use_container_width=True):
     if search_query.strip():
         found = search_place_coordinates(search_query.strip())
         if found is not None:
@@ -521,18 +521,18 @@ weather_mode = st.sidebar.radio(
     "เลือกโหมดอากาศ:",
     [
         "📡 อากาศจริงวันนี้",
-        "🔥 จำลองฤดูแล้งวิกฤต (38°C)",
-        "🎛️ ปรับค่าเอง",
+        "🔥 จำลองวันร้อนจัด-ลมแรง (38°C)",
+        "🎛️ ปรับอากาศเอง",
     ],
     label_visibility="collapsed",
 )
 
-if weather_mode == "🎛️ ปรับค่าเอง":
+if weather_mode == "🎛️ ปรับอากาศเอง":
     manual_temp_c = st.sidebar.slider("อุณหภูมิ (°C)", 10.0, 45.0, 34.0, 0.5)
-    manual_wind_speed = st.sidebar.slider("ความเร็วลม (ม./วิ)", 0.0, 20.0, 6.0, 0.5)
+    manual_wind_speed = st.sidebar.slider("แรงลม (ม./วิ)", 0.0, 20.0, 6.0, 0.5)
     manual_wind_from_deg = st.sidebar.slider("ทิศที่ลมพัดมา (°)", 0, 360, 225, 15)
-    manual_humidity = st.sidebar.slider("ความชื้น (%)", 10, 95, 32, 2)
-    manual_rain_mm = st.sidebar.slider("ปริมาณฝน (มม./ชม.)", 0.0, 10.0, 0.0, 0.5)
+    manual_humidity = st.sidebar.slider("ความชื้นในอากาศ (%)", 10, 95, 32, 2)
+    manual_rain_mm = st.sidebar.slider("ฝนตก (มม./ชม.)", 0.0, 10.0, 0.0, 0.5)
 else:
     manual_temp_c = manual_wind_speed = manual_wind_from_deg = manual_humidity = manual_rain_mm = None
 
@@ -540,30 +540,30 @@ else:
 st.sidebar.divider()
 st.sidebar.subheader("3️⃣ แนวกันไฟและเวลา")
 grid_size = 25
-add_firebreak = st.sidebar.checkbox("🛡️ วางแนวกันไฟสกัดกั้น", value=True)
+add_firebreak = st.sidebar.checkbox("🛡️ ทำแนวกันไฟ (ร่องขวางไฟ)", value=True)
 if add_firebreak:
-    fb_col = st.sidebar.slider("ตำแหน่งแนวกันไฟ (ซ้าย→ขวา)", 2, grid_size - 3, 16)
+    fb_col = st.sidebar.slider("ย้ายแนวกันไฟ (ซ้าย → ขวา)", 2, grid_size - 3, 16)
 else:
     fb_col = 16
 
-forecast_hours = st.sidebar.slider("⏱️ พยากรณ์ล่วงหน้า (ชั่วโมง)", 1, 24, 6)
+forecast_hours = st.sidebar.slider("⏱️ ลองให้ไฟไหม้นานกี่ชั่วโมง", 1, 24, 6)
 dt_hours = 0.5
 sim_steps = int(forecast_hours / dt_hours)
 
-# ---- ซ่อนตัวเลือกเทคนิคไว้ในเมนู "ตั้งค่าขั้นสูง" เพื่อไม่ให้รกหน้าจอ ----
+# ---- ซ่อนตัวเลือกเพิ่มเติมไว้ในเมนูพับเก็บ เพื่อไม่ให้รกหน้าจอ ----
 st.sidebar.divider()
-with st.sidebar.expander("⚙️ ตั้งค่าขั้นสูง (พิกัด / ดาวเทียม / คณิตฯ)", expanded=False):
-    lat = st.number_input("ละติจูด (°N)", min_value=5.5, max_value=20.6, key="target_lat", format="%.4f")
-    lon = st.number_input("ลองจิจูด (°E)", min_value=97.3, max_value=105.7, key="target_lon", format="%.4f")
-    himawari_choice = st.selectbox("ชั้นข้อมูล Himawari-9:", list(HIMAWARI_LAYERS.keys()))
-    auto_refresh_5min = st.checkbox("อัปเดตอัตโนมัติทุก 5 นาที", value=True)
-    ndvi_mean = st.slider("ความหนาแน่นป่า (NDVI)", 0.20, 0.90, 0.65, 0.05)
-    ig_row = st.slider("แถวจุดเริ่มไฟ (0–24)", 1, grid_size - 2, key="ig_row")
-    ig_col = st.slider("คอลัมน์จุดเริ่มไฟ (0–24)", 1, grid_size - 2, key="ig_col")
-    n_runs = st.slider("จำนวนรอบมอนติคาร์โล", 10, 100, 30, 10)
+with st.sidebar.expander("⚙️ ตั้งค่าเพิ่มเติม (พิกัด / ดาวเทียม / ปรับละเอียด)", expanded=False):
+    lat = st.number_input("พิกัดเหนือ-ใต้ (ละติจูด)", min_value=5.5, max_value=20.6, key="target_lat", format="%.4f")
+    lon = st.number_input("พิกัดซ้าย-ขวา (ลองจิจูด)", min_value=97.3, max_value=105.7, key="target_lon", format="%.4f")
+    himawari_choice = st.selectbox("เลือกแบบภาพดาวเทียม:", list(HIMAWARI_LAYERS.keys()))
+    auto_refresh_5min = st.checkbox("อัปเดตข้อมูลเองทุก 5 นาที", value=True)
+    ndvi_mean = st.slider("ความหนาแน่นของต้นไม้ (NDVI)", 0.20, 0.90, 0.65, 0.05)
+    ig_row = st.slider("จุดเริ่มไฟ บน→ล่าง (ช่อง 0–24)", 1, grid_size - 2, key="ig_row")
+    ig_col = st.slider("จุดเริ่มไฟ ซ้าย→ขวา (ช่อง 0–24)", 1, grid_size - 2, key="ig_col")
+    n_runs = st.slider("จำลองซ้ำกี่รอบ (ยิ่งเยอะยิ่งแม่น)", 10, 100, 30, 10)
     if st.button("🎲 สุ่มสถานการณ์ใหม่", use_container_width=True):
         st.session_state["sim_seed"] += 1
-    st.caption(f"Seed ปัจจุบัน: `{st.session_state['sim_seed']}`")
+    st.caption(f"เลขสุ่มรอบนี้: `{st.session_state['sim_seed']}`")
 
 study_km = float(st.session_state["study_km"])
 
@@ -599,14 +599,14 @@ NEIGHBORS = [
 
 def deg_to_thai_compass(deg: float) -> str:
     dirs = [
-        "เหนือ (N)",
-        "ตะวันออกเฉียงเหนือ (NE)",
-        "ตะวันออก (E)",
-        "ตะวันออกเฉียงใต้ (SE)",
-        "ใต้ (S)",
-        "ตะวันตกเฉียงใต้ (SW)",
-        "ตะวันตก (W)",
-        "ตะวันตกเฉียงเหนือ (NW)",
+        "เหนือ",
+        "ตะวันออกเฉียงเหนือ",
+        "ตะวันออก",
+        "ตะวันออกเฉียงใต้",
+        "ใต้",
+        "ตะวันตกเฉียงใต้",
+        "ตะวันตก",
+        "ตะวันตกเฉียงเหนือ",
     ]
     return dirs[int((deg + 22.5) // 45) % 8]
 
@@ -726,13 +726,13 @@ def render_live_dashboard():
         - (rain_mm * 20.0)
     )
     if danger_score >= 60:
-        danger_label = "🔴 เสี่ยงรุนแรงมาก"
+        danger_label = "🔴 อันตรายมาก"
     elif danger_score >= 42:
-        danger_label = "🟠 เสี่ยงสูง"
+        danger_label = "🟠 เสี่ยงมาก"
     elif danger_score >= 25:
         danger_label = "🟡 เสี่ยงปานกลาง"
     else:
-        danger_label = "🟢 เสี่ยงต่ำ"
+        danger_label = "🟢 เสี่ยงน้อย"
 
     # เวลาภาพถ่ายล่าสุดของดาวเทียม Himawari-9
     hima_cfg = HIMAWARI_LAYERS[himawari_choice]
@@ -741,7 +741,7 @@ def render_live_dashboard():
         hima_iso_utc, hima_time_th = fetch_himawari_latest_time(hima_layer_id, hima_matrix)
     else:
         hima_layer_id = hima_matrix = hima_max_zoom = hima_iso_utc = None
-        hima_time_th = "ปิดชั้นข้อมูล"
+        hima_time_th = "ปิดอยู่"
 
     # รันการจำลองมอนติคาร์โล
     burn_counts = np.zeros((grid_size, grid_size))
@@ -804,11 +804,11 @@ def render_live_dashboard():
         f"""
         <div class="compact-header">
             <div>
-                <span style="font-size:1.25rem;font-weight:800;color:#fff;">🔥 ระบบจำลองไฟป่าประเทศไทย</span>
+                <span style="font-size:1.25rem;font-weight:800;color:#fff;">🔥 เว็บจำลองไฟป่าประเทศไทย</span>
                 <span style="color:#fdba74;font-size:0.9rem;margin-left:10px;">📍 {st.session_state['target_label']}</span>
             </div>
             <div style="font-size:0.85rem;color:#e2e8f0;">
-                🛰️ ภาพ Himawari-9: <b>{hima_time_th}</b> &nbsp;|&nbsp; ⏱️ ซิงก์ {sync_time} น.
+                🛰️ ภาพดาวเทียม Himawari-9: <b>{hima_time_th}</b> &nbsp;|&nbsp; ⏱️ อัปเดต {sync_time} น.
             </div>
         </div>
         """,
@@ -818,35 +818,35 @@ def render_live_dashboard():
     # การ์ดสรุป 3 ช่องหลัก อ่านเข้าใจทันทีใน 1 วินาที
     k1, k2, k3 = st.columns(3)
     k1.metric(
-        "🌡️ สภาพอากาศและระดับความเสี่ยง",
+        "🌡️ อากาศตอนนี้และความเสี่ยง",
         f"{temp_c:.1f} °C • ชื้น {humidity:.0f}%",
-        f"{danger_label} • ลม {wind_speed:.1f} ม./วิ ไปทาง{wind_compass}",
+        f"{danger_label} • ลม {wind_speed:.1f} ม./วิ พัดไปทาง{wind_compass}",
         delta_color="off",
     )
     k2.metric(
-        f"🔥 พื้นที่คาดว่าจะเสียหาย ({forecast_hours} ชม.)",
+        f"🔥 พื้นที่ที่ไฟน่าจะไหม้ ({forecast_hours} ชม.)",
         f"{likely_case_ha * 6.25:,.0f} ไร่",
-        f"{likely_case_ha:.1f} เฮกตาร์ (ช่วง {best_case_ha * 6.25:,.0f}–{worst_case_ha * 6.25:,.0f} ไร่)",
+        f"ประมาณ {likely_case_ha:.1f} เฮกตาร์ (ตั้งแต่ {best_case_ha * 6.25:,.0f}–{worst_case_ha * 6.25:,.0f} ไร่)",
         delta_color="off",
     )
     if add_firebreak:
         k3.metric(
-            "🛡️ ป่าที่แนวกันไฟช่วยรักษาไว้ได้",
+            "🛡️ ป่าที่แนวกันไฟช่วยกันไว้ได้",
             f"{saved_ha * 6.25:,.0f} ไร่",
-            f"ลดความเสียหายลง {saved_pct:.1f}% • ควัน PM2.5 ไปทาง{wind_compass}",
+            f"ลดพื้นที่ไฟไหม้ได้ {saved_pct:.1f}% • ควัน PM2.5 ลอยไปทาง{wind_compass}",
             delta_color="off",
         )
     else:
         k3.metric(
-            "💨 ทิศทางกลุ่มควันพิษ PM2.5",
+            "💨 ทิศที่ควัน PM2.5 ลอยไป",
             wind_compass,
-            "ยังไม่ได้วางแนวกันไฟ (เปิดได้ทางแถบซ้าย)",
+            "ยังไม่ได้ทำแนวกันไฟ (เปิดได้ทางแถบซ้าย)",
             delta_color="off",
         )
 
     # จัดหน้าจอเป็น 3 แท็บสะอาดตา ไม่ต้องเลื่อนยาว!
     main_tab1, main_tab2, main_tab3 = st.tabs(
-        ["🗺️ แผนที่และตารางจำลอง 25×25", "📊 กราฟและส่งออกข้อมูล (CSV)", "📐 สูตรคณิตศาสตร์ & SDGs"]
+        ["🗺️ แผนที่และตารางไฟลาม", "📊 กราฟและโหลดไฟล์ข้อมูล", "📐 เบื้องหลังสูตรคณิตฯ & เป้าหมายโลก"]
     )
 
     # ======================================================
@@ -858,7 +858,7 @@ def render_live_dashboard():
         with mc1:
             map_click_mode = st.radio(
                 "คลิกบนแผนที่เพื่อ:",
-                ["📦 ย้ายกรอบสีส้ม", "🔥 ย้ายจุดเริ่มไฟ"],
+                ["📦 ย้ายกรอบสีส้ม", "🔥 ย้ายจุดที่ไฟเริ่มไหม้"],
                 horizontal=True,
             )
         with mc2:
@@ -971,7 +971,7 @@ def render_live_dashboard():
             fill=True,
             fill_color="#f97316",
             fill_opacity=0.08,
-            name="พื้นที่ศึกษา",
+            name="กรอบพื้นที่จำลอง",
         ).add_to(m)
 
         ig_lat = top_lat - (ig_row + 0.5) * (lat_span / grid_size)
@@ -997,14 +997,14 @@ def render_live_dashboard():
             fill=True,
             fill_color="#cbd5e1",
             fill_opacity=0.22,
-            tooltip=f"แนวกลุ่มควัน PM2.5 ({wind_compass})",
-            name="แนวกลุ่มควัน PM2.5",
+            tooltip=f"ทิศที่ควัน PM2.5 ลอยไป ({wind_compass})",
+            name="ทิศทางควัน PM2.5",
         ).add_to(m)
 
         folium.LayerControl().add_to(m)
         folium.Marker(
             [ig_lat, ig_lon],
-            popup=f"จุดเริ่มไฟ ช่อง ({ig_row}, {ig_col})",
+            popup=f"จุดที่ไฟเริ่มไหม้ ช่อง ({ig_row}, {ig_col})",
             icon=folium.Icon(color="red", icon="fire", prefix="fa"),
         ).add_to(m)
 
@@ -1029,7 +1029,7 @@ def render_live_dashboard():
                 st.session_state["pending_target"] = (
                     new_lat,
                     new_lon,
-                    f"พื้นที่วาดเอง ({new_lat:.4f}°, {new_lon:.4f}°)",
+                    f"กรอบที่วาดเอง ({new_lat:.4f}°, {new_lon:.4f}°)",
                     new_km,
                 )
                 st.rerun(scope="app")
@@ -1044,7 +1044,7 @@ def render_live_dashboard():
                 st.session_state["pending_target"] = (
                     clamped_lat,
                     clamped_lon,
-                    f"พิกัดเลือกในไทย ({clamped_lat:.4f}°, {clamped_lon:.4f}°)",
+                    f"จุดที่เลือกในไทย ({clamped_lat:.4f}°, {clamped_lon:.4f}°)",
                     None,
                 )
                 st.rerun(scope="app")
@@ -1057,8 +1057,8 @@ def render_live_dashboard():
                         st.rerun(scope="app")
 
         st.caption(
-            f"💡 **คลิกบนแผนที่เพื่อย้ายกรอบ** หรือกดปุ่ม **⬜** มุมซ้ายบนของแผนที่เพื่อลากวาดกรอบเอง "
-            f"(พื้นที่ปัจจุบัน: **{study_km:g} × {study_km:g} กม.** • 1 ช่อง = {cell_meters:.0f} × {cell_meters:.0f} ม.)"
+            f"💡 **คลิกบนแผนที่เพื่อย้ายกรอบ** หรือกดปุ่ม **⬜** มุมซ้ายบนของแผนที่เพื่อลากตีกรอบเอง "
+            f"(พื้นที่ตอนนี้: **{study_km:g} × {study_km:g} กม.** • 1 ช่อง = {cell_meters:.0f} × {cell_meters:.0f} ม.)"
         )
 
         # ---- ตารางจำลอง 25×25 ด้านล่างแผนที่ ----
@@ -1066,7 +1066,7 @@ def render_live_dashboard():
         ctrl1, ctrl2 = st.columns([3.0, 1.1])
         with ctrl1:
             inspect_step = st.slider(
-                "⏱️ เลื่อนดูการลุกลามตามเวลา (ขั้นละ 30 นาที):",
+                "⏱️ เลื่อนดูไฟลามตามเวลา (ทีละ 30 นาที):",
                 min_value=0,
                 max_value=sim_steps,
                 value=sim_steps,
@@ -1074,18 +1074,18 @@ def render_live_dashboard():
         with ctrl2:
             st.write("")
             st.write("")
-            play_spread = st.button("▶️ เล่นแอนิเมชันการลุกลาม", type="primary", use_container_width=True)
+            play_spread = st.button("▶️ กดเล่นดูไฟลาม", type="primary", use_container_width=True)
 
         st.markdown(
             """
             <div class="legend-bar">
                 <span><span class="legend-dot" style="background:#1e90ff;"></span><b>แนวกันไฟ</b></span>
-                <span><span class="legend-dot" style="background:#2e8b57;"></span><b>ป่าปลอดภัย</b></span>
+                <span><span class="legend-dot" style="background:#2e8b57;"></span><b>ป่ายังไม่ไหม้</b></span>
                 <span><span class="legend-dot" style="background:#ff4500;"></span><b>กำลังไหม้</b></span>
-                <span><span class="legend-dot" style="background:#334155;border:1px solid #64748b;"></span><b>ไหม้แล้ว</b></span>
-                <span><span class="legend-dot" style="background:#facc15;"></span><b>เสี่ยงต่ำ</b></span>
-                <span><span class="legend-dot" style="background:#dc2626;"></span><b>เสี่ยงสูง (70%+)</b></span>
-                <span>⭐ <b>จุดเริ่มไฟ</b></span>
+                <span><span class="legend-dot" style="background:#334155;border:1px solid #64748b;"></span><b>ไหม้ไปแล้ว</b></span>
+                <span><span class="legend-dot" style="background:#facc15;"></span><b>เสี่ยงน้อย</b></span>
+                <span><span class="legend-dot" style="background:#dc2626;"></span><b>เสี่ยงมาก (70%+)</b></span>
+                <span>⭐ <b>จุดที่ไฟเริ่มไหม้</b></span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1098,25 +1098,25 @@ def render_live_dashboard():
             ax.set_yticks(np.arange(-0.5, grid_size, 1), minor=True)
             ax.grid(which="minor", color="#ffffff", linestyle="-", linewidth=0.5, alpha=0.6)
             ax.tick_params(which="minor", bottom=False, left=False)
-            ax.set_xlabel("คอลัมน์ (ตะวันตก → ตะวันออก)")
-            ax.set_ylabel("แถว (เหนือ → ใต้)")
+            ax.set_xlabel("ซ้าย → ขวา (ช่อง 0–24)")
+            ax.set_ylabel("บน → ล่าง (ช่อง 0–24)")
 
         g_left, g_right = st.columns(2)
         with g_left:
-            st.markdown("#### 🔥 ตารางการลุกลามของไฟป่า (25×25)")
+            st.markdown("#### 🔥 ตารางดูไฟลาม (25×25 ช่อง)")
             cell_grid_placeholder = st.empty()
 
         with g_right:
-            st.markdown("#### 🎲 แผนที่โอกาสไฟไหม้และภูเขา 3 มิติ (25×25)")
-            sub_risk, sub_elev = st.tabs(["🎲 โอกาสไฟไหม้ (%)", "⛰️ ความสูงภูเขา (ม.)"])
+            st.markdown("#### 🎯 จุดอันตราย & ความสูงภูเขา (25×25 ช่อง)")
+            sub_risk, sub_elev = st.tabs(["🎯 โอกาสที่ไฟจะลามถึง (%)", "⛰️ ความสูงภูเขา (ม.)"])
 
             with sub_risk:
                 fig_r, ax_r = plt.subplots(figsize=(6.0, 5.0))
                 im_r = ax_r.imshow(prob_heatmap, cmap="hot_r", vmin=0, vmax=100)
                 ax_r.plot(ig_col, ig_row, "c*", markersize=13)
-                ax_r.set_title(f"โอกาสการลุกลาม ({n_runs} รอบมอนติคาร์โล)")
+                ax_r.set_title(f"โอกาสที่ไฟจะลามถึง (ลองจำลอง {n_runs} รอบ)")
                 format_25x25_axes(ax_r)
-                cb_r = plt.colorbar(im_r, ax=ax_r, fraction=0.046, label="โอกาสไฟไหม้ (%)")
+                cb_r = plt.colorbar(im_r, ax=ax_r, fraction=0.046, label="โอกาสที่ไฟจะถึง (%)")
                 cb_r.ax.yaxis.label.set_color("#e2e8f0")
                 cb_r.ax.tick_params(colors="#cbd5e1")
                 plt.tight_layout()
@@ -1127,7 +1127,7 @@ def render_live_dashboard():
                 fig_e, ax_e = plt.subplots(figsize=(6.0, 5.0))
                 im_e = ax_e.imshow(elevation, cmap="terrain")
                 ax_e.plot(ig_col, ig_row, "r*", markersize=13)
-                ax_e.set_title("ระดับความสูงภูมิประเทศ 3 มิติ (เมตร)")
+                ax_e.set_title("ความสูงของภูเขาในพื้นที่ (เมตร)")
                 format_25x25_axes(ax_e)
                 cb_e = plt.colorbar(im_e, ax=ax_e, fraction=0.046, label="ความสูง (ม.)")
                 cb_e.ax.yaxis.label.set_color("#e2e8f0")
@@ -1141,9 +1141,9 @@ def render_live_dashboard():
             fig_c, ax_c = plt.subplots(figsize=(6.0, 5.0))
             cmap_ca = ListedColormap(["#1e90ff", "#2e8b57", "#ff4500", "#1e293b"])
             ax_c.imshow(frame_grid, cmap=cmap_ca, vmin=0, vmax=3)
-            ax_c.plot(ig_col, ig_row, "y*", markersize=13, markeredgecolor="black", label="จุดเริ่มไฟ")
+            ax_c.plot(ig_col, ig_row, "y*", markersize=13, markeredgecolor="black", label="จุดที่ไฟเริ่มไหม้")
             ax_c.set_title(
-                f"เวลา {step_idx * dt_hours:.1f} / {forecast_hours} ชม. (ลมไปทาง{wind_compass})"
+                f"ผ่านไป {step_idx * dt_hours:.1f} / {forecast_hours} ชม. (ลมพัดไปทาง{wind_compass})"
             )
             format_25x25_axes(ax_c)
             ax_c.legend(loc="upper right", fontsize=8.5, facecolor="#0f172a", edgecolor="#334155")
@@ -1159,26 +1159,29 @@ def render_live_dashboard():
             draw_spread_grid(inspect_step)
 
     # ======================================================
-    # แท็บ 2: กราฟแนวโน้ม ตารางความเสี่ยง และดาวน์โหลด CSV
+    # แท็บ 2: กราฟไฟลาม ตารางจุดเสี่ยง และโหลดไฟล์ข้อมูล
     # ======================================================
     with main_tab2:
         b1, b2, b3 = st.columns(3)
-        b1.metric("🟢 กรณีต่ำสุด (10%)", f"{best_case_ha:.1f} เฮกตาร์", f"≈ {best_case_ha * 6.25:,.0f} ไร่", delta_color="off")
-        b2.metric("🟡 ค่าคาดการณ์ (50%)", f"{likely_case_ha:.1f} เฮกตาร์", f"≈ {likely_case_ha * 6.25:,.0f} ไร่", delta_color="off")
-        b3.metric("🔴 กรณีรุนแรงสุด (95%)", f"{worst_case_ha:.1f} เฮกตาร์", f"≈ {worst_case_ha * 6.25:,.0f} ไร่", delta_color="off")
+        b1.metric("🟢 เบาที่สุด", f"{best_case_ha * 6.25:,.0f} ไร่", f"ประมาณ {best_case_ha:.1f} เฮกตาร์", delta_color="off")
+        b2.metric("🟡 น่าจะเกิดมากที่สุด", f"{likely_case_ha * 6.25:,.0f} ไร่", f"ประมาณ {likely_case_ha:.1f} เฮกตาร์", delta_color="off")
+        b3.metric("🔴 หนักที่สุด (อันตราย)", f"{worst_case_ha * 6.25:,.0f} ไร่", f"ประมาณ {worst_case_ha:.1f} เฮกตาร์", delta_color="off")
 
         st.markdown("")
         c_chart, c_table = st.columns([1.35, 1.0])
         with c_chart:
-            st.subheader("📈 พื้นที่ไฟไหม้สะสมตามเวลา (มอนติคาร์โล)")
+            st.subheader("📈 กราฟดูว่าไฟลามเร็วแค่ไหนในแต่ละชั่วโมง")
             fig2, ax2 = plt.subplots(figsize=(8, 3.6))
             t_hours = np.arange(0, sim_steps + 1) * dt_hours
-            ax2.fill_between(t_hours, hist_p10, hist_p95, color="#fb923c", alpha=0.25, label="ช่วงความน่าจะเป็น 10%–95%")
-            ax2.plot(t_hours, hist_p95, "--", color="#dc2626", linewidth=1.6, label="กรณีรุนแรงสุด (95%)")
-            ax2.plot(t_hours, hist_p50, "-", color="#ea580c", linewidth=2.4, label="ค่าคาดการณ์ปานกลาง (50%)")
-            ax2.plot(t_hours, hist_p10, ":", color="#16a34a", linewidth=1.6, label="กรณีต่ำสุด (10%)")
-            ax2.set_xlabel("เวลาหลังเกิดไฟป่า (ชั่วโมง)")
-            ax2.set_ylabel("พื้นที่ไฟไหม้สะสม (เฮกตาร์)")
+            p10_rai = hist_p10 * 6.25
+            p50_rai = hist_p50 * 6.25
+            p95_rai = hist_p95 * 6.25
+            ax2.fill_between(t_hours, p10_rai, p95_rai, color="#fb923c", alpha=0.25, label="ช่วงที่อาจไหม้ (เบาสุด–หนักสุด)")
+            ax2.plot(t_hours, p95_rai, "--", color="#dc2626", linewidth=1.6, label="หนักที่สุด")
+            ax2.plot(t_hours, p50_rai, "-", color="#ea580c", linewidth=2.4, label="น่าจะเกิดมากที่สุด")
+            ax2.plot(t_hours, p10_rai, ":", color="#16a34a", linewidth=1.6, label="เบาที่สุด")
+            ax2.set_xlabel("เวลาที่ผ่านไปหลังไฟเริ่มไหม้ (ชั่วโมง)")
+            ax2.set_ylabel("พื้นที่ที่ถูกไฟไหม้รวม (ไร่)")
             ax2.grid(True, linestyle="--", color="#334155", alpha=0.6)
             ax2.legend(loc="upper left", fontsize=8.5, facecolor="#0f172a", edgecolor="#334155")
             plt.tight_layout()
@@ -1186,30 +1189,31 @@ def render_live_dashboard():
             plt.close(fig2)
 
         with c_table:
-            st.subheader("🚨 จุดที่มีความเสี่ยงสูงสุดและส่งออก CSV")
+            st.subheader("🚨 10 จุดที่อันตรายที่สุด & โหลดไฟล์ตาราง")
             cell_records = []
             for r in range(grid_size):
                 for c in range(grid_size):
                     cell_records.append(
                         {
-                            "แถว": r,
-                            "คอลัมน์": c,
+                            "แถว (บน-ล่าง)": r,
+                            "คอลัมน์ (ซ้าย-ขวา)": c,
                             "ความสูง (ม.)": round(float(elevation[r, c]), 1),
-                            "NDVI": round(float(ndvi_grid[r, c]), 2),
-                            "โอกาสไฟไหม้ (%)": round(float(prob_heatmap[r, c]), 1),
+                            "ความหนาแน่นต้นไม้": round(float(ndvi_grid[r, c]), 2),
+                            "โอกาสไฟถึง (%)": round(float(prob_heatmap[r, c]), 1),
                         }
                     )
-            top_cells = sorted(cell_records, key=lambda x: x["โอกาสไฟไหม้ (%)"], reverse=True)[:10]
+            top_cells = sorted(cell_records, key=lambda x: x["โอกาสไฟถึง (%)"], reverse=True)[:10]
             st.dataframe(top_cells, use_container_width=True, hide_index=True, height=250)
 
             csv_buf = io.StringIO()
             writer = csv.DictWriter(
-                csv_buf, fieldnames=["แถว", "คอลัมน์", "ความสูง (ม.)", "NDVI", "โอกาสไฟไหม้ (%)"]
+                csv_buf,
+                fieldnames=["แถว (บน-ล่าง)", "คอลัมน์ (ซ้าย-ขวา)", "ความสูง (ม.)", "ความหนาแน่นต้นไม้", "โอกาสไฟถึง (%)"],
             )
             writer.writeheader()
             writer.writerows(cell_records)
             st.download_button(
-                "📥 ดาวน์โหลดข้อมูลความเสี่ยง 25×25 (CSV)",
+                "📥 โหลดตารางข้อมูลทั้งหมด (เปิดใน Excel ได้)",
                 data=csv_buf.getvalue().encode("utf-8-sig"),
                 file_name=f"wildfire_25x25_{lat:.3f}_{lon:.3f}.csv",
                 mime="text/csv",
@@ -1217,24 +1221,29 @@ def render_live_dashboard():
             )
 
     # ======================================================
-    # แท็บ 3: สูตรคณิตศาสตร์และ SDGs (สำหรับกรรมการประกวด)
+    # แท็บ 3: สูตรคณิตศาสตร์แบบเข้าใจง่าย & เป้าหมายโลก (สำหรับกรรมการ)
     # ======================================================
     with main_tab3:
         st.markdown(
             r"""
-            ### 📐 สมการทางคณิตศาสตร์ที่ใช้ในอัลกอริทึม
-            พัฒนาต่อยอดจาก **Alexandridis et al. (2008)** และ **Rothermel (1972)** โดยคำนวณอัตราการลุกลามจริง $ROS$ (เมตร/ชั่วโมง) จากอุณหภูมิ ($T$), ความชื้นสัมพัทธ์ ($RH$), ปริมาณฝน, ดัชนีพืชพรรณ ($NDVI$), ความชันภูเขา ($\theta_s$), และเวกเตอร์ลม ($\vec{V}$):
+            ### 📐 เบื้องหลังสูตรคณิตศาสตร์ (อธิบายแบบเข้าใจง่าย)
+            โปรแกรมนี้แบ่งพื้นที่ป่าออกเป็นตาราง **25×25 ช่อง** แล้วคำนวณว่าไฟจะลามข้ามไปยังช่องข้างๆ เร็วแค่ไหน โดยต่อยอดจากงานวิจัยไฟป่าของ **Alexandridis et al. (2008)** และ **Rothermel (1972)**:
+
             $$ROS = R_0 \cdot f_{\text{veg}}(NDVI) \cdot f_{\text{RH}}(RH) \cdot f_T(T) \cdot f_{\text{rain}} \cdot \exp(a \cdot \theta_s) \cdot \exp\Big(c_1 V + c_2 V (\cos\phi - 1)\Big)$$
-            * **มุมความลาดชัน ($\theta_s$):** คำนวณจากตรีโกณมิติ $\theta_s = \arctan\left(\frac{z(i',j') - z(i,j)}{d}\right)$ โดยใช้ข้อมูลความสูง 3 มิติ (SRTM DEM)
-            * **เวกเตอร์ลม ($\phi$):** มุมระหว่างทิศทางลมจริง $\vec{V}$ กับทิศทางที่ไฟลุกลามไปยังช่องข้างเคียงทั้ง 8 ทิศ $\vec{d}$
-            * **การปรับสเกลเชิงฟิสิกส์:** คำนวณระยะการข้ามช่องจริงในขั้นเวลา $\Delta t = 0.5\text{ ชม.}$ ทำให้ค่าพื้นที่เสียหายสมจริงไม่ว่าจะปรับขนาดกรอบเป็น $1\text{ กม.}$ หรือ $100\text{ กม.}$
+
+            **แปลความหมายง่ายๆ ของแต่ละตัวแปร:**
+            * **$ROS$ (ความเร็วที่ไฟลาม):** หน่วยเป็นเมตรต่อชั่วโมง ยิ่งเลขนี้สูง ไฟยิ่งลามข้ามช่องเร็ว
+            * **อากาศและป่าไม้ ($T, RH, \text{ฝน}, NDVI$):** ถ้าอากาศร้อน ($T$ สูง) อากาศแห้ง ($RH$ ต่ำ) ฝนไม่ตก และต้นไม้ขึ้นหนาแน่น ($NDVI$ สูง) ไฟจะลามเร็วขึ้นมาก
+            * **ความชันของภูเขา ($\theta_s$):** คำนวณจากข้อมูลความสูงจริงของภูเขาด้วยสูตร $\theta_s = \arctan\left(\frac{\text{ความสูงต่างกัน}}{\text{ระยะทาง}}\right)$ เพราะไฟป่าจะลาม **ขึ้นเขาได้เร็วกว่าลงเขา**
+            * **แรงลมและทิศลม ($V, \phi$):** ช่องที่อยู่ **ใต้ลม** ไฟจะโดนลมพัดโหมให้ลามไปเร็วกว่าช่องที่อยู่ทวนลม
+            * **จำลองซ้ำหลายรอบ (Monte Carlo):** โปรแกรมลองจำลองซ้ำหลายสิบรอบโดยสุ่มลมกระโชกเล็กน้อยในแต่ละรอบ เพื่อให้เห็นทั้งกรณี **เบาที่สุด – น่าจะเกิดมากที่สุด – หนักที่สุด**
 
             ---
-            ### 🌍 ความสอดคล้องกับเป้าหมายการพัฒนาที่ยั่งยืน (UN SDGs)
-            * **SDG 13 (Climate Action):** ระบบเตือนภัยไฟป่าฟรีจากข้อมูลดาวเทียมเปิด (Himawari-9, SRTM, Open-Meteo)
-            * **SDG 15 (Life on Land):** ทดสอบวางแนวกันไฟจำลองเพื่อลดการทำลายผืนป่าและระบบนิเวศ
-            * **SDG 11 (Sustainable Cities and Communities):** ช่วยแจ้งเตือนชุมชนและเส้นทางอพยพในพื้นที่เสี่ยงล่วงหน้า
-            * **SDG 3 (Good Health and Well-Being):** คาดการณ์ทิศทางกลุ่มควันพิษ PM2.5 เพื่อให้โรงเรียนและชุมชนเตรียมป้องกัน
+            ### 🌍 โครงงานนี้ช่วยเป้าหมายโลก (UN SDGs) อย่างไร
+            * **SDG 13 (รับมือการเปลี่ยนแปลงสภาพภูมิอากาศ):** ใช้ข้อมูลดาวเทียมฟรี (Himawari-9, ข้อมูลภูเขา, และข้อมูลอากาศสด) เพื่อช่วยเตือนภัยไฟป่าโดยไม่ต้องเสียค่าใช้จ่าย
+            * **SDG 15 (ปกป้องผืนป่าและสิ่งมีชีวิตบนบก):** ใช้ทดลองทำแนวกันไฟก่อนลงมือจริง ช่วยลดพื้นที่ป่าที่ถูกไฟไหม้
+            * **SDG 11 (เมืองและชุมชนปลอดภัย):** ช่วยให้ชาวบ้านและเจ้าหน้าที่รู้ล่วงหน้าว่าไฟจะลามไปทางไหน เพื่อเตรียมอพยพได้ทัน
+            * **SDG 3 (สุขภาพที่ดี):** บอกทิศทางที่ควันและฝุ่น PM2.5 จะลอยไป เพื่อให้โรงเรียนและชุมชนเตรียมป้องกันสุขภาพ
             """
         )
 
