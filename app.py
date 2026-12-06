@@ -283,9 +283,9 @@ def fetch_real_elevation_grid(
 # ==========================================================
 # เมนูหลักด้านซ้าย (เข้าใจง่าย แค่ 3 หน้า)
 # ==========================================================
-NAV_OPTIONS = ["🏠 หน้าแรก", "🔥 จำลองไฟป่า", "📖 วิธีใช้งาน"]
+NAV_OPTIONS = ["🏠 ยินดีต้อนรับ", "🔥 จำลองไฟป่า", "📖 คู่มือการใช้งาน"]
 if st.session_state.get("nav_page") not in NAV_OPTIONS:
-    st.session_state["nav_page"] = "🏠 หน้าแรก"
+    st.session_state["nav_page"] = "🏠 ยินดีต้อนรับ"
 
 
 def navigate_to(page_name: str):
@@ -303,9 +303,9 @@ st.sidebar.divider()
 
 
 # ==========================================================
-# หน้า 1: หน้ายินดีต้อนรับล้วน (สะอาด สวย ทันสมัย เต็มตา)
+# หน้า 1: หน้ายินดีต้อนรับล้วน (เลือกไปจำลองเลย หรือ อ่านคู่มือก่อน)
 # ==========================================================
-if nav_page == "🏠 หน้าแรก":
+if nav_page == "🏠 ยินดีต้อนรับ":
     welcome_css = """
 <style>
 [data-testid="stAppViewContainer"] {
@@ -316,9 +316,9 @@ if nav_page == "🏠 หน้าแรก":
         linear-gradient(180deg, #060913 0%, #0b1120 55%, #160c09 100%) !important;
 }
 .block-container {
-    padding-top: 4.2rem !important;
-    padding-bottom: 2.5rem !important;
-    max-width: 960px !important;
+    padding-top: 3.8rem !important;
+    padding-bottom: 2.2rem !important;
+    max-width: 920px !important;
 }
 @keyframes welcomeFadeUp {
     from { opacity: 0; transform: translateY(18px); }
@@ -341,8 +341,8 @@ if nav_page == "🏠 หน้าแรก":
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(251, 146, 60, 0.34);
     border-radius: 28px;
-    padding: 3.1rem 2.4rem 2.6rem 2.4rem;
-    margin: 0.8rem auto 1.6rem auto;
+    padding: 2.7rem 2.2rem 2.2rem 2.2rem;
+    margin: 0.4rem auto 1.4rem auto;
     box-shadow:
         0 28px 80px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -361,9 +361,9 @@ if nav_page == "🏠 หน้าแรก":
 }
 .welcome-emblem-wrap {
     position: relative;
-    width: 92px;
-    height: 92px;
-    margin: 0 auto 1.35rem auto;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 1.2rem auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -378,9 +378,9 @@ if nav_page == "🏠 หน้าแรก":
 }
 .welcome-emblem {
     position: relative;
-    width: 84px;
-    height: 84px;
-    border-radius: 24px;
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
     background: linear-gradient(145deg, rgba(249, 115, 22, 0.24), rgba(15, 23, 42, 0.85));
     border: 1px solid rgba(253, 186, 116, 0.45);
     display: flex;
@@ -395,12 +395,12 @@ if nav_page == "🏠 หน้าแรก":
     background: rgba(249, 115, 22, 0.15);
     border: 1px solid rgba(251, 146, 60, 0.45);
     color: #fed7aa;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 600;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     padding: 0.32rem 1.05rem;
     border-radius: 999px;
-    margin-bottom: 1.1rem;
+    margin-bottom: 1rem;
 }
 .welcome-live-dot {
     width: 8px;
@@ -411,10 +411,10 @@ if nav_page == "🏠 หน้าแรก":
     display: inline-block;
 }
 .welcome-title {
-    font-size: clamp(2.05rem, 4.2vw, 3.15rem);
+    font-size: clamp(2.55rem, 5.2vw, 3.85rem);
     font-weight: 800;
-    line-height: 1.24;
-    margin: 0 0 0.85rem 0;
+    line-height: 1.18;
+    margin: 0 0 0.75rem 0;
     background: linear-gradient(135deg, #ffffff 20%, #ffedd5 62%, #fb923c 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -422,51 +422,49 @@ if nav_page == "🏠 หน้าแรก":
 }
 .welcome-desc {
     color: #cbd5e1;
-    font-size: 1.06rem;
+    font-size: 1.08rem;
     font-weight: 300;
     line-height: 1.75;
-    max-width: 600px;
-    margin: 0 auto 1.85rem auto;
+    max-width: 560px;
+    margin: 0 auto;
 }
-.welcome-chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.65rem;
-    margin-top: 0.2rem;
-}
-.welcome-chip {
+.choice-hint {
+    text-align: center;
     background: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    color: #e2e8f0;
-    font-size: 0.86rem;
-    font-weight: 500;
-    padding: 0.42rem 0.95rem;
-    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.65rem;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.choice-hint b {
+    color: #f8fafc;
+    font-size: 0.98rem;
 }
 .welcome-footer {
     text-align: center;
     color: #94a3b8;
     font-size: 0.84rem;
     margin-top: 1.5rem;
-    letter-spacing: 0.01em;
 }
 div.stButton > button {
-    padding: 0.78rem 1.4rem !important;
-    font-size: 1.04rem !important;
+    padding: 0.82rem 1.4rem !important;
+    font-size: 1.06rem !important;
     border-radius: 14px !important;
 }
 div.stButton > button[kind="secondary"],
 div.stButton > button[data-testid="stBaseButton-secondary"] {
     background: rgba(15, 23, 42, 0.72) !important;
-    border: 1px solid rgba(251, 146, 60, 0.36) !important;
+    border: 1px solid rgba(251, 146, 60, 0.38) !important;
     color: #f8fafc !important;
     transition: all 0.2s ease !important;
 }
 div.stButton > button[kind="secondary"]:hover,
 div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
-    background: rgba(30, 41, 59, 0.9) !important;
-    border-color: rgba(251, 146, 60, 0.72) !important;
+    background: rgba(30, 41, 59, 0.92) !important;
+    border-color: rgba(251, 146, 60, 0.75) !important;
     transform: translateY(-2px) !important;
 }
 </style>
@@ -478,7 +476,7 @@ div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
 <div class="welcome-emblem-wrap">
 <div class="welcome-emblem-halo"></div>
 <div class="welcome-emblem">
-<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="flameGrad" x1="24" y1="6" x2="24" y2="38" gradientUnits="userSpaceOnUse">
 <stop offset="0%" stop-color="#FEF08A"/>
@@ -498,49 +496,54 @@ div.stButton > button[data-testid="stBaseButton-secondary"]:hover {
 </svg>
 </div>
 </div>
-<div class="welcome-eyebrow"><span class="welcome-live-dot"></span>ยินดีต้อนรับสู่</div>
-<div class="welcome-title">เว็บจำลองไฟป่าประเทศไทย</div>
+<div class="welcome-eyebrow"><span class="welcome-live-dot"></span>เว็บจำลองไฟป่าประเทศไทย</div>
+<div class="welcome-title">ยินดีต้อนรับ</div>
 <p class="welcome-desc">
-ดูภาพดาวเทียมและสภาพอากาศจริงของไทยวันนี้<br/>
-พร้อมลองจำลองการลามของไฟป่าและทดสอบทำแนวกันไฟได้ง่ายๆ ในไม่กี่คลิก
+เลือกได้เลยว่าคุณอยากเข้าไปลองจำลองไฟป่าทันที<br/>
+หรืออยากอ่านคู่มือการใช้งานสั้นๆ ก่อนเริ่มใช้งาน
 </p>
-<div class="welcome-chips">
-<span class="welcome-chip">🛰️ ภาพดาวเทียมสด Himawari-9</span>
-<span class="welcome-chip">⛰️ แผนที่ภูเขาจริงทั่วไทย</span>
-<span class="welcome-chip">🛡️ ทดลองทำแนวกันไฟ</span>
-</div>
 </div>
 """
     st.markdown(welcome_html, unsafe_allow_html=True)
 
-    _, c_btn1, c_btn2, _ = st.columns([1.0, 1.45, 1.05, 1.0])
-    c_btn1.button(
-        "🚀 เข้าสู่หน้าจำลองไฟป่า",
-        type="primary",
-        use_container_width=True,
-        on_click=navigate_to,
-        args=("🔥 จำลองไฟป่า",),
-    )
-    c_btn2.button(
-        "📖 อ่านวิธีใช้งาน",
-        type="secondary",
-        use_container_width=True,
-        on_click=navigate_to,
-        args=("📖 วิธีใช้งาน",),
-    )
+    _, col_sim, col_guide, _ = st.columns([0.45, 1.5, 1.5, 0.45])
+    with col_sim:
+        st.markdown(
+            '<div class="choice-hint"><b>🔥 เริ่มใช้งานทันที</b><br/>เข้าหน้าแผนที่ดาวเทียมและลองจำลองไฟป่าได้เลย</div>',
+            unsafe_allow_html=True,
+        )
+        st.button(
+            "🚀 ไปจำลองไฟป่าเลย",
+            type="primary",
+            use_container_width=True,
+            on_click=navigate_to,
+            args=("🔥 จำลองไฟป่า",),
+        )
+    with col_guide:
+        st.markdown(
+            '<div class="choice-hint"><b>📖 เพิ่งเข้ามาครั้งแรก</b><br/>อ่านคู่มือสั้นๆ 3 ขั้นตอน จบใน 30 วินาที</div>',
+            unsafe_allow_html=True,
+        )
+        st.button(
+            "📖 อ่านคู่มือก่อน",
+            type="secondary",
+            use_container_width=True,
+            on_click=navigate_to,
+            args=("📖 คู่มือการใช้งาน",),
+        )
 
     st.markdown(
-        '<div class="welcome-footer">🌿 โครงงานเพื่อการเรียนรู้และช่วยเฝ้าระวังไฟป่าในประเทศไทย • ข้อมูลอากาศและดาวเทียมสดอัตโนมัติ</div>',
+        '<div class="welcome-footer">🌿 โครงงานจำลองไฟป่าประเทศไทย • ใช้ภาพดาวเทียม Himawari-9 และอากาศจริงวันนี้</div>',
         unsafe_allow_html=True,
     )
     st.stop()
 
 
 # ==========================================================
-# หน้า 2: วิธีใช้งาน (กระชับ อ่านจบใน 30 วินาที)
+# หน้า 2: คู่มือการใช้งาน (กระชับ อ่านจบใน 30 วินาที)
 # ==========================================================
-if nav_page == "📖 วิธีใช้งาน":
-    st.header("📖 วิธีใช้งานง่ายๆ ใน 3 ขั้นตอน")
+if nav_page == "📖 คู่มือการใช้งาน":
+    st.header("📖 คู่มือการใช้งานง่ายๆ ใน 3 ขั้นตอน")
     c1, c2, c3 = st.columns(3)
     with c1:
         st.info(
@@ -565,11 +568,19 @@ if nav_page == "📖 วิธีใช้งาน":
             "* กดแท็บ **📊 กราฟและโหลดไฟล์ข้อมูล** เพื่อดูกราฟและโหลดตารางไปเปิดใน Excel"
         )
 
-    st.button(
-        "🚀 ไปที่หน้าจำลองไฟป่าเลย",
+    b_go, b_back, _ = st.columns([1.2, 1.0, 2.0])
+    b_go.button(
+        "🚀 ไปจำลองไฟป่าเลย",
         type="primary",
+        use_container_width=True,
         on_click=navigate_to,
         args=("🔥 จำลองไฟป่า",),
+    )
+    b_back.button(
+        "⬅️ กลับหน้ายินดีต้อนรับ",
+        use_container_width=True,
+        on_click=navigate_to,
+        args=("🏠 ยินดีต้อนรับ",),
     )
     st.stop()
 
