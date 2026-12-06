@@ -356,7 +356,6 @@ nav_page = st.sidebar.radio(
     key="nav_page",
     label_visibility="collapsed",
 )
-st.sidebar.divider()
 
 
 # ==========================================================
@@ -637,7 +636,7 @@ if nav_page == "📖 คู่มือการใช้งาน":
 <div class="guide-card guide-card-1">
 <h3>1️⃣ เลือกพื้นที่บนแผนที่</h3>
 <ul>
-<li>กดปุ่ม <b>»</b> มุมซ้ายบน เพื่อเลือกอุทยานหรือพิมพ์ชื่ออำเภอ/ภูเขาในไทย</li>
+<li>เลือกอุทยานหรือพิมพ์ชื่ออำเภอ/ภูเขาในไทยได้จาก <b>เมนูตั้งค่าใต้แผนที่</b></li>
 <li><b>ย้ายกรอบสีส้ม:</b> คลิกตรงไหนก็ได้บนแผนที่</li>
 <li><b>ย่อ-ขยายกรอบ:</b> พิมพ์ตัวเลข (กม.) ในช่องเหนือแผนที่ หรือกดปุ่ม <b>⬜</b> มุมซ้ายบนของแผนที่แล้วลากตีกรอบเอง</li>
 </ul>
@@ -694,133 +693,99 @@ if nav_page == "📖 คู่มือการใช้งาน":
 
 
 # ==========================================================
-# หน้า 3: หน้าจำลองไฟป่า — แถบซ้ายเหลือแค่ 3 ขั้นตอนง่ายๆ!
+# หน้า 3: หน้าจำลองไฟป่า — เมนูตั้งค่าทั้งหมดอยู่ด้านล่างแผนที่!
 # ==========================================================
 preset_keys = list(PRESET_PLACES.keys())
-if "target_lat" not in st.session_state:
-    st.session_state["target_lat"] = 18.8048
-if "target_lon" not in st.session_state:
-    st.session_state["target_lon"] = 98.9215
-if "target_label" not in st.session_state:
-    st.session_state["target_label"] = preset_keys[0]
-if "study_km" not in st.session_state:
-    st.session_state["study_km"] = 6.0
-if "pending_target" in st.session_state and st.session_state["pending_target"] is not None:
-    p_lat, p_lon, p_lbl, p_km = st.session_state["pending_target"]
-    st.session_state["target_lat"] = float(np.clip(p_lat, 5.5, 20.6))
-    st.session_state["target_lon"] = float(np.clip(p_lon, 97.3, 105.7))
-    st.session_state["target_label"] = p_lbl
-    if p_km is not None:
-        st.session_state["study_km"] = float(np.clip(round(p_km, 1), 1.0, 100.0))
-    st.session_state["pending_target"] = None
-if st.session_state.get("last_preset") not in preset_keys:
-    st.session_state["last_preset"] = preset_keys[0]
-if "ig_row" not in st.session_state:
-    st.session_state["ig_row"] = 12
-if "ig_col" not in st.session_state:
-    st.session_state["ig_col"] = 8
-if "pending_ig" in st.session_state and st.session_state["pending_ig"] is not None:
-    st.session_state["ig_row"], st.session_state["ig_col"] = st.session_state["pending_ig"]
-    st.session_state["pending_ig"] = None
-if "last_map_click" not in st.session_state:
-    st.session_state["last_map_click"] = None
-if "last_map_draw" not in st.session_state:
-    st.session_state["last_map_draw"] = None
-if "sim_seed" not in st.session_state:
-    st.session_state["sim_seed"] = 42
-
-# ---- ขั้นที่ 1: เลือกสถานที่ ----
-st.sidebar.subheader("1️⃣ เลือกสถานที่")
-place_choice = st.sidebar.selectbox("เลือกป่าแนะนำ:", preset_keys)
-if place_choice != st.session_state["last_preset"]:
-    st.session_state["last_preset"] = place_choice
-    st.session_state["target_lat"], st.session_state["target_lon"] = PRESET_PLACES[place_choice]
-    st.session_state["target_label"] = place_choice
-
-search_query = st.sidebar.text_input(
-    "พิมพ์ชื่อสถานที่ในไทย:",
-    placeholder="เช่น เชียงดาว, ปาย, เขาค้อ",
-)
-if st.sidebar.button("🔍 ไปยังสถานที่นี้", use_container_width=True):
-    if search_query.strip():
-        found = search_place_coordinates(search_query.strip())
-        if found is not None:
-            st.session_state["target_lat"], st.session_state["target_lon"], disp = found
-            st.session_state["target_label"] = disp.split(",")[0]
-            st.sidebar.success(f"พบ: {st.session_state['target_label']}")
-        else:
-            st.sidebar.warning("ไม่พบสถานที่นี้ ลองพิมพ์ชื่ออำเภอหรืออุทยานอื่น")
-
-# ---- ขั้นที่ 2: สภาพอากาศ ----
-st.sidebar.divider()
-st.sidebar.subheader("2️⃣ สภาพอากาศ")
-weather_mode = st.sidebar.radio(
-    "เลือกโหมดอากาศ:",
-    [
-        "📡 อากาศจริงวันนี้",
-        "🔥 จำลองวันร้อนจัด-ลมแรง (38°C)",
-        "🎛️ ปรับอากาศเอง",
-    ],
-    label_visibility="collapsed",
-)
-
-if weather_mode == "🎛️ ปรับอากาศเอง":
-    manual_temp_c = st.sidebar.slider("อุณหภูมิ (°C)", 10.0, 45.0, 34.0, 0.5)
-    manual_wind_speed = st.sidebar.slider("แรงลม (ม./วิ)", 0.0, 20.0, 6.0, 0.5)
-    manual_wind_from_deg = st.sidebar.slider("ทิศที่ลมพัดมา (°)", 0, 360, 225, 15)
-    manual_humidity = st.sidebar.slider("ความชื้นในอากาศ (%)", 10, 95, 32, 2)
-    manual_rain_mm = st.sidebar.slider("ฝนตก (มม./ชม.)", 0.0, 10.0, 0.0, 0.5)
-else:
-    manual_temp_c = manual_wind_speed = manual_wind_from_deg = manual_humidity = manual_rain_mm = None
-
-# ---- ขั้นที่ 3: แนวกันไฟ & เวลา ----
-st.sidebar.divider()
-st.sidebar.subheader("3️⃣ แนวกันไฟและเวลา")
+hima_keys = list(HIMAWARI_LAYERS.keys())
+weather_options = [
+    "📡 อากาศจริงวันนี้",
+    "🔥 จำลองวันร้อนจัด-ลมแรง (38°C)",
+    "🎛️ ปรับอากาศเอง",
+]
 grid_size = 25
-add_firebreak = st.sidebar.checkbox("🛡️ ทำแนวกันไฟ (ร่องขวางไฟ)", value=True)
-if add_firebreak:
-    fb_col = st.sidebar.slider("ย้ายแนวกันไฟ (ซ้าย → ขวา)", 2, grid_size - 3, 16)
-else:
-    fb_col = 16
-
-forecast_hours = st.sidebar.slider("⏱️ ลองให้ไฟไหม้นานกี่ชั่วโมง", 1, 24, 6)
 dt_hours = 0.5
-sim_steps = int(forecast_hours / dt_hours)
 
-# ---- ซ่อนตัวเลือกเพิ่มเติมไว้ในเมนูพับเก็บ เพื่อไม่ให้รกหน้าจอ ----
-st.sidebar.divider()
-with st.sidebar.expander("⚙️ ตั้งค่าเพิ่มเติม (พิกัด / ดาวเทียม / ปรับละเอียด)", expanded=False):
-    lat = st.number_input("พิกัดเหนือ-ใต้ (ละติจูด)", min_value=5.5, max_value=20.6, key="target_lat", format="%.4f")
-    lon = st.number_input("พิกัดซ้าย-ขวา (ลองจิจูด)", min_value=97.3, max_value=105.7, key="target_lon", format="%.4f")
-    himawari_choice = st.selectbox("เลือกแบบภาพดาวเทียม:", list(HIMAWARI_LAYERS.keys()))
-    auto_refresh_5min = st.checkbox("อัปเดตข้อมูลเองทุก 5 นาที", value=True)
-    ndvi_mean = st.slider("ความหนาแน่นของต้นไม้ (NDVI)", 0.20, 0.90, 0.65, 0.05)
-    ig_row = st.slider("จุดเริ่มไฟ บน→ล่าง (ช่อง 0–24)", 1, grid_size - 2, key="ig_row")
-    ig_col = st.slider("จุดเริ่มไฟ ซ้าย→ขวา (ช่อง 0–24)", 1, grid_size - 2, key="ig_col")
-    n_runs = st.slider("จำลองซ้ำกี่รอบ (ยิ่งเยอะยิ่งแม่น)", 10, 100, 30, 10)
-    if st.button("🎲 สุ่มสถานการณ์ใหม่", use_container_width=True):
-        st.session_state["sim_seed"] += 1
-    st.caption(f"เลขสุ่มรอบนี้: `{st.session_state['sim_seed']}`")
+_sim_defaults = {
+    "target_lat": 18.8048,
+    "target_lon": 98.9215,
+    "target_label": preset_keys[0],
+    "study_km": 6.0,
+    "place_choice": preset_keys[0],
+    "search_query_box": "",
+    "search_feedback": None,
+    "weather_mode": weather_options[0],
+    "manual_temp_c": 34.0,
+    "manual_wind_speed": 6.0,
+    "manual_wind_from_deg": 225,
+    "manual_humidity": 32,
+    "manual_rain_mm": 0.0,
+    "add_firebreak": True,
+    "fb_col": 16,
+    "forecast_hours": 6,
+    "himawari_choice": hima_keys[0],
+    "auto_refresh_5min": True,
+    "ndvi_mean": 0.65,
+    "ig_row": 12,
+    "ig_col": 8,
+    "n_runs": 30,
+    "sim_seed": 42,
+    "pending_target": None,
+    "pending_ig": None,
+    "last_map_click": None,
+    "last_map_draw": None,
+}
+for _k, _v in _sim_defaults.items():
+    if _k not in st.session_state:
+        st.session_state[_k] = _v
 
-study_km = float(st.session_state["study_km"])
+if st.session_state["place_choice"] not in preset_keys:
+    st.session_state["place_choice"] = preset_keys[0]
+if st.session_state["weather_mode"] not in weather_options:
+    st.session_state["weather_mode"] = weather_options[0]
+if st.session_state["himawari_choice"] not in hima_keys:
+    st.session_state["himawari_choice"] = hima_keys[0]
 
-# ==========================================================
-# สร้างข้อมูลกริด 25×25 (DEM + NDVI + แนวกันไฟ)
-# ==========================================================
-cell_meters = (study_km * 1000.0) / grid_size
-cell_area_ha = (cell_meters ** 2) / 10000.0
-elevation, dem_online = fetch_real_elevation_grid(
-    lat, lon, study_km=study_km, grid_size=grid_size
+
+def on_place_select():
+    chosen = st.session_state["place_choice"]
+    p_lat, p_lon = PRESET_PLACES[chosen]
+    st.session_state["pending_target"] = (p_lat, p_lon, chosen, None)
+    st.session_state["search_feedback"] = None
+
+
+def on_search_place():
+    q = st.session_state.get("search_query_box", "").strip()
+    if not q:
+        st.session_state["search_feedback"] = ("warning", "กรุณาพิมพ์ชื่อสถานที่ก่อนกดค้นหา")
+        return
+    found = search_place_coordinates(q)
+    if found is not None:
+        f_lat, f_lon, disp = found
+        lbl = disp.split(",")[0]
+        st.session_state["pending_target"] = (f_lat, f_lon, lbl, None)
+        st.session_state["search_feedback"] = ("success", f"พบ: {lbl}")
+    else:
+        st.session_state["search_feedback"] = ("warning", "ไม่พบสถานที่นี้ ลองพิมพ์ชื่ออำเภอหรืออุทยานอื่น")
+
+
+def on_new_seed():
+    st.session_state["sim_seed"] += 1
+
+
+# ปุ่มสลับหน้าด้านบนสุด (กดกลับหน้าแรกหรือไปอ่านคู่มือได้ทันทีไม่ต้องเปิดแถบซ้าย)
+nav_c1, nav_c2, _ = st.columns([0.9, 1.1, 4.5])
+nav_c1.button(
+    "🏠 หน้าแรก",
+    use_container_width=True,
+    on_click=navigate_to,
+    args=("🏠 ยินดีต้อนรับ",),
 )
-
-rng = np.random.default_rng(seed=int(abs(lat * 1000 + lon * 1000)))
-ndvi_grid = np.clip(ndvi_mean + 0.12 * rng.standard_normal((grid_size, grid_size)), 0.1, 0.95)
-
-base_map = np.ones((grid_size, grid_size), dtype=int)
-if add_firebreak:
-    for r in range(3, grid_size - 3):
-        c_pos = min(grid_size - 2, max(1, fb_col))
-        base_map[r, c_pos] = 0
+nav_c2.button(
+    "📖 คู่มือการใช้งาน",
+    use_container_width=True,
+    on_click=navigate_to,
+    args=("📖 คู่มือการใช้งาน",),
+)
 
 NEIGHBORS = [
     (-1, 0, 0, 1.0),
@@ -857,6 +822,12 @@ def run_ca_wildfire(
     wind_to_deg: float,
     wind_speed: float,
     init_map: np.ndarray,
+    ndvi_grid: np.ndarray,
+    elevation: np.ndarray,
+    cell_meters: float,
+    cell_area_ha: float,
+    ig_row: int,
+    ig_col: int,
     record_frames: bool = False,
 ):
     f_rh = max(0.03, 2.4 * np.exp(-0.035 * humidity) - 0.08)
@@ -934,8 +905,54 @@ def run_ca_wildfire(
     return grid, area_history, grid_history, float(area_history[-1])
 
 
-@st.fragment(run_every=300 if auto_refresh_5min else None)
+current_auto_refresh = bool(st.session_state["auto_refresh_5min"])
+
+
+@st.fragment(run_every=300 if current_auto_refresh else None)
 def render_live_dashboard():
+    # อัปเดตพิกัด/จุดเริ่มไฟที่รอดำเนินการก่อนสร้าง widget ใดๆ
+    if st.session_state.get("pending_target") is not None:
+        p_lat, p_lon, p_lbl, p_km = st.session_state["pending_target"]
+        st.session_state["target_lat"] = float(np.clip(p_lat, 5.5, 20.6))
+        st.session_state["target_lon"] = float(np.clip(p_lon, 97.3, 105.7))
+        st.session_state["target_label"] = p_lbl
+        if p_km is not None:
+            st.session_state["study_km"] = float(np.clip(round(p_km, 1), 1.0, 100.0))
+        st.session_state["pending_target"] = None
+    if st.session_state.get("pending_ig") is not None:
+        st.session_state["ig_row"], st.session_state["ig_col"] = st.session_state["pending_ig"]
+        st.session_state["pending_ig"] = None
+
+    lat = float(st.session_state["target_lat"])
+    lon = float(st.session_state["target_lon"])
+    study_km = float(st.session_state["study_km"])
+    weather_mode = st.session_state["weather_mode"]
+    add_firebreak = bool(st.session_state["add_firebreak"])
+    fb_col = int(st.session_state["fb_col"])
+    forecast_hours = int(st.session_state["forecast_hours"])
+    sim_steps = int(forecast_hours / dt_hours)
+    himawari_choice = st.session_state["himawari_choice"]
+    ndvi_mean = float(st.session_state["ndvi_mean"])
+    ig_row = int(st.session_state["ig_row"])
+    ig_col = int(st.session_state["ig_col"])
+    n_runs = int(st.session_state["n_runs"])
+
+    # สร้างข้อมูลกริด 25×25 (DEM + NDVI + แนวกันไฟ)
+    cell_meters = (study_km * 1000.0) / grid_size
+    cell_area_ha = (cell_meters ** 2) / 10000.0
+    elevation, dem_online = fetch_real_elevation_grid(
+        lat, lon, study_km=study_km, grid_size=grid_size
+    )
+
+    rng = np.random.default_rng(seed=int(abs(lat * 1000 + lon * 1000)))
+    ndvi_grid = np.clip(ndvi_mean + 0.12 * rng.standard_normal((grid_size, grid_size)), 0.1, 0.95)
+
+    base_map = np.ones((grid_size, grid_size), dtype=int)
+    if add_firebreak:
+        for r in range(3, grid_size - 3):
+            c_pos = min(grid_size - 2, max(1, fb_col))
+            base_map[r, c_pos] = 0
+
     weather = fetch_live_weather(lat, lon)
     if weather_mode == "📡 อากาศจริงวันนี้":
         wind_speed = max(weather["wind_speed"], 0.2)
@@ -946,11 +963,11 @@ def render_live_dashboard():
     elif weather_mode.startswith("🔥"):
         wind_speed, wind_from_deg, humidity, temp_c, rain_mm = 8.0, 225.0, 22.0, 38.0, 0.0
     else:
-        wind_speed = manual_wind_speed
-        wind_from_deg = manual_wind_from_deg
-        humidity = manual_humidity
-        temp_c = manual_temp_c
-        rain_mm = manual_rain_mm
+        wind_speed = float(st.session_state["manual_wind_speed"])
+        wind_from_deg = float(st.session_state["manual_wind_from_deg"])
+        humidity = float(st.session_state["manual_humidity"])
+        temp_c = float(st.session_state["manual_temp_c"])
+        rain_mm = float(st.session_state["manual_rain_mm"])
 
     wind_to_deg = (wind_from_deg + 180) % 360
     wind_compass = deg_to_thai_compass(wind_to_deg)
@@ -998,6 +1015,12 @@ def render_live_dashboard():
             wind_to_deg,
             wind_speed,
             base_map,
+            ndvi_grid,
+            elevation,
+            cell_meters,
+            cell_area_ha,
+            ig_row,
+            ig_col,
             record_frames=(i == 0),
         )
         if i == 0:
@@ -1024,7 +1047,20 @@ def render_live_dashboard():
         for i in range(n_runs):
             run_rng = np.random.default_rng(base_seed * 1000 + i)
             _, _, _, nofb_ha = run_ca_wildfire(
-                sim_steps, run_rng, temp_c, humidity, rain_mm, wind_to_deg, wind_speed, no_fb_map
+                sim_steps,
+                run_rng,
+                temp_c,
+                humidity,
+                rain_mm,
+                wind_to_deg,
+                wind_speed,
+                no_fb_map,
+                ndvi_grid,
+                elevation,
+                cell_meters,
+                cell_area_ha,
+                ig_row,
+                ig_col,
             )
             no_fb_areas.append(nofb_ha)
         no_fb_likely = float(np.percentile(no_fb_areas, 50))
@@ -1045,7 +1081,7 @@ def render_live_dashboard():
                 <span style="color:#fdba74;font-size:0.9rem;margin-left:10px;">📍 {st.session_state['target_label']}</span>
             </div>
             <div style="font-size:0.85rem;color:#e2e8f0;">
-                👈 กดปุ่ม <b>»</b> ซ้ายบนเพื่อตั้งค่า &nbsp;|&nbsp; 🛰️ ภาพดาวเทียม Himawari-9: <b>{hima_time_th}</b> &nbsp;|&nbsp; ⏱️ อัปเดต {sync_time} น.
+                🛰️ ภาพดาวเทียม Himawari-9: <b>{hima_time_th}</b> &nbsp;|&nbsp; ⏱️ อัปเดต {sync_time} น.
             </div>
         </div>
         """,
@@ -1077,7 +1113,7 @@ def render_live_dashboard():
         k3.metric(
             "💨 ทิศที่ควัน PM2.5 ลอยไป",
             wind_compass,
-            "ยังไม่ได้ทำแนวกันไฟ (เปิดได้ทางแถบซ้าย)",
+            "ยังไม่ได้ทำแนวกันไฟ (เปิดได้ใต้แผนที่)",
             delta_color="off",
         )
 
@@ -1298,7 +1334,92 @@ def render_live_dashboard():
             f"(พื้นที่ตอนนี้: **{study_km:g} × {study_km:g} กม.** • 1 ช่อง = {cell_meters:.0f} × {cell_meters:.0f} ม.)"
         )
 
-        # ---- ตารางจำลอง 25×25 ด้านล่างแผนที่ ----
+        # ---- เมนูตั้งค่า 3 ขั้นตอน + ตั้งค่าเพิ่มเติม (ย้ายมาอยู่ด้านล่างแผนที่!) ----
+        st.divider()
+        st.markdown("#### 🎛️ เมนูตั้งค่าการจำลอง")
+        m_col1, m_col2, m_col3 = st.columns(3, gap="medium")
+
+        with m_col1:
+            with st.container(border=True):
+                st.markdown("**1️⃣ เลือกสถานที่**")
+                st.selectbox(
+                    "เลือกป่าแนะนำ:",
+                    preset_keys,
+                    key="place_choice",
+                    on_change=on_place_select,
+                )
+                st.text_input(
+                    "พิมพ์ชื่อสถานที่ในไทย:",
+                    placeholder="เช่น เชียงดาว, ปาย, เขาค้อ",
+                    key="search_query_box",
+                )
+                st.button(
+                    "🔍 ไปยังสถานที่นี้",
+                    use_container_width=True,
+                    on_click=on_search_place,
+                )
+                if st.session_state.get("search_feedback"):
+                    fb_kind, fb_msg = st.session_state["search_feedback"]
+                    if fb_kind == "success":
+                        st.success(fb_msg)
+                    else:
+                        st.warning(fb_msg)
+
+        with m_col2:
+            with st.container(border=True):
+                st.markdown("**2️⃣ สภาพอากาศ**")
+                st.radio(
+                    "เลือกโหมดอากาศ:",
+                    weather_options,
+                    key="weather_mode",
+                    label_visibility="collapsed",
+                )
+                if st.session_state["weather_mode"] == "🎛️ ปรับอากาศเอง":
+                    st.slider("อุณหภูมิ (°C)", 10.0, 45.0, step=0.5, key="manual_temp_c")
+                    st.slider("แรงลม (ม./วิ)", 0.0, 20.0, step=0.5, key="manual_wind_speed")
+                    st.slider("ทิศที่ลมพัดมา (°)", 0, 360, step=15, key="manual_wind_from_deg")
+                    st.slider("ความชื้นในอากาศ (%)", 10, 95, step=2, key="manual_humidity")
+                    st.slider("ฝนตก (มม./ชม.)", 0.0, 10.0, step=0.5, key="manual_rain_mm")
+
+        with m_col3:
+            with st.container(border=True):
+                st.markdown("**3️⃣ แนวกันไฟและเวลา**")
+                st.checkbox("🛡️ ทำแนวกันไฟ (ร่องขวางไฟ)", key="add_firebreak")
+                if st.session_state["add_firebreak"]:
+                    st.slider("ย้ายแนวกันไฟ (ซ้าย → ขวา)", 2, grid_size - 3, key="fb_col")
+                st.slider("⏱️ ลองให้ไฟไหม้นานกี่ชั่วโมง", 1, 24, key="forecast_hours")
+
+        with st.expander("⚙️ ตั้งค่าเพิ่มเติม (พิกัด / ดาวเทียม / ปรับละเอียด)", expanded=False):
+            adv1, adv2 = st.columns(2, gap="medium")
+            with adv1:
+                st.number_input(
+                    "พิกัดเหนือ-ใต้ (ละติจูด)",
+                    min_value=5.5,
+                    max_value=20.6,
+                    key="target_lat",
+                    format="%.4f",
+                )
+                st.number_input(
+                    "พิกัดซ้าย-ขวา (ลองจิจูด)",
+                    min_value=97.3,
+                    max_value=105.7,
+                    key="target_lon",
+                    format="%.4f",
+                )
+                st.selectbox("เลือกแบบภาพดาวเทียม:", hima_keys, key="himawari_choice")
+                st.checkbox("อัปเดตข้อมูลเองทุก 5 นาที", key="auto_refresh_5min")
+            with adv2:
+                st.slider("ความหนาแน่นของต้นไม้ (NDVI)", 0.20, 0.90, step=0.05, key="ndvi_mean")
+                st.slider("จุดเริ่มไฟ บน→ล่าง (ช่อง 0–24)", 1, grid_size - 2, key="ig_row")
+                st.slider("จุดเริ่มไฟ ซ้าย→ขวา (ช่อง 0–24)", 1, grid_size - 2, key="ig_col")
+                st.slider("จำลองซ้ำกี่รอบ (ยิ่งเยอะยิ่งแม่น)", 10, 100, step=10, key="n_runs")
+                st.button("🎲 สุ่มสถานการณ์ใหม่", use_container_width=True, on_click=on_new_seed)
+                st.caption(f"เลขสุ่มรอบนี้: `{st.session_state['sim_seed']}`")
+
+        if bool(st.session_state["auto_refresh_5min"]) != current_auto_refresh:
+            st.rerun(scope="app")
+
+        # ---- ตารางจำลอง 25×25 ด้านล่างเมนูตั้งค่า ----
         st.divider()
         ctrl1, ctrl2 = st.columns([3.0, 1.1])
         with ctrl1:
