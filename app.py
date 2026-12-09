@@ -2027,58 +2027,139 @@ def render_live_dashboard():
         b2.metric("🟡 น่าจะเกิดมากที่สุด", f"{likely_case_ha * 6.25:,.0f} ไร่", f"ประมาณ {likely_case_ha:.1f} เฮกตาร์", delta_color="off")
         b3.metric("🔴 หนักที่สุด (อันตราย)", f"{worst_case_ha * 6.25:,.0f} ไร่", f"ประมาณ {worst_case_ha:.1f} เฮกตาร์", delta_color="off")
 
-        st.markdown("")
-        c_chart, c_table = st.columns([1.35, 1.0])
-        with c_chart:
-            st.subheader("📈 กราฟดูว่าไฟลามเร็วแค่ไหนในแต่ละชั่วโมง")
-            fig2, ax2 = plt.subplots(figsize=(8, 3.6))
-            t_hours = np.arange(0, sim_steps + 1) * dt_hours
-            p10_rai = hist_p10 * 6.25
-            p50_rai = hist_p50 * 6.25
-            p95_rai = hist_p95 * 6.25
-            ax2.fill_between(t_hours, p10_rai, p95_rai, color="#fb923c", alpha=0.25, label="ช่วงที่อาจไหม้ (เบาสุด-หนักสุด)")
-            ax2.plot(t_hours, p95_rai, "--", color="#dc2626", linewidth=1.6, label="หนักที่สุด")
-            ax2.plot(t_hours, p50_rai, "-", color="#ea580c", linewidth=2.4, label="น่าจะเกิดมากที่สุด")
-            ax2.plot(t_hours, p10_rai, ":", color="#16a34a", linewidth=1.6, label="เบาที่สุด")
-            ax2.set_xlabel("เวลาที่ผ่านไปหลังไฟเริ่มไหม้ (ชั่วโมง)")
-            ax2.set_ylabel("พื้นที่ที่ถูกไฟไหม้รวม (ไร่)")
-            ax2.grid(True, linestyle="--", color="#334155", alpha=0.6)
-            ax2.legend(loc="upper left", fontsize=8.5, facecolor="#0f172a", edgecolor="#334155")
-            plt.tight_layout()
-            st.pyplot(fig2)
-            plt.close(fig2)
+        st.divider()
+        st.subheader("📈 กราฟดูว่าไฟลามเร็วแค่ไหนในแต่ละชั่วโมง")
+        st.caption("เส้นสีส้มคือพื้นที่ที่ไฟน่าจะไหม้มากที่สุด ส่วนแถบสีส้มจางๆ คือช่วงตั้งแต่เบาสุดไปจนถึงหนักสุด")
+        fig2, ax2 = plt.subplots(figsize=(9.5, 3.6))
+        t_hours = np.arange(0, sim_steps + 1) * dt_hours
+        p10_rai = hist_p10 * 6.25
+        p50_rai = hist_p50 * 6.25
+        p95_rai = hist_p95 * 6.25
+        ax2.fill_between(t_hours, p10_rai, p95_rai, color="#fb923c", alpha=0.22, label="ช่วงที่อาจไหม้ (เบาสุด-หนักสุด)")
+        ax2.plot(t_hours, p95_rai, "--", color="#ef4444", linewidth=1.8, label=f"หนักที่สุด (จบที่ {p95_rai[-1]:,.0f} ไร่)")
+        ax2.plot(t_hours, p50_rai, "-o", color="#f97316", linewidth=2.6, markersize=4, label=f"น่าจะเกิดมากที่สุด (จบที่ {p50_rai[-1]:,.0f} ไร่)")
+        ax2.plot(t_hours, p10_rai, ":", color="#22c55e", linewidth=1.8, label=f"เบาที่สุด (จบที่ {p10_rai[-1]:,.0f} ไร่)")
+        ax2.set_xlabel("เวลาที่ผ่านไปหลังไฟเริ่มไหม้ (ชั่วโมง)")
+        ax2.set_ylabel("พื้นที่ที่ถูกไฟไหม้รวม (ไร่)")
+        ax2.grid(True, linestyle="--", color="#334155", alpha=0.6)
+        ax2.legend(loc="upper left", fontsize=9, facecolor="#0f172a", edgecolor="#334155")
+        plt.tight_layout()
+        st.pyplot(fig2)
+        plt.close(fig2)
 
-        with c_table:
-            st.subheader("🚨 10 จุดที่อันตรายที่สุด & โหลดไฟล์ตาราง")
-            cell_records = []
-            for r in range(grid_size):
-                for c in range(grid_size):
-                    cell_records.append(
+        st.divider()
+        st.subheader("🚨 จุดที่เสี่ยงโดนไฟมากที่สุด (เรียงจากอันตรายสุด)")
+
+        def risk_badge(pct: float) -> str:
+            if pct >= 70.0:
+                return "🔴 สูงมาก"
+            if pct >= 40.0:
+                return "🟠 สูง"
+            if pct >= 15.0:
+                return "🟡 ปานกลาง"
+            if pct > 0.0:
+                return "🟢 ต่ำ"
+            return "⚪ ปลอดภัย"
+
+        cell_records = []
+        risky_display = []
+        for r in range(grid_size):
+            for c in range(grid_size):
+                pct = round(float(prob_heatmap[r, c]), 1)
+                elev_m = round(float(elevation[r, c]), 0)
+                if r == ig_row and c == ig_col:
+                    loc_desc = "⭐ จุดที่ไฟเริ่มไหม้"
+                else:
+                    dist_km = float(np.hypot(r - ig_row, c - ig_col) * cell_meters / 1000.0)
+                    dir_deg = float(np.degrees(np.arctan2(c - ig_col, -(r - ig_row))) % 360)
+                    loc_desc = f"ห่าง {dist_km:.2f} กม. ทาง{deg_to_thai_compass(dir_deg)}"
+
+                cell_records.append(
+                    {
+                        "แถว (บน-ล่าง)": r,
+                        "คอลัมน์ (ซ้าย-ขวา)": c,
+                        "ระดับเสี่ยง": risk_badge(pct),
+                        "โอกาสไฟถึง (%)": pct,
+                        "ตำแหน่งจากจุดเริ่มไฟ": loc_desc,
+                        "ความสูงภูเขา (ม.)": int(elev_m),
+                    }
+                )
+                if pct > 0.0:
+                    risky_display.append(
                         {
-                            "แถว (บน-ล่าง)": r,
-                            "คอลัมน์ (ซ้าย-ขวา)": c,
-                            "ความสูง (ม.)": round(float(elevation[r, c]), 1),
-                            "ความหนาแน่นต้นไม้": round(float(ndvi_grid[r, c]), 2),
-                            "โอกาสไฟถึง (%)": round(float(prob_heatmap[r, c]), 1),
+                            "ระดับเสี่ยง": risk_badge(pct),
+                            "โอกาสไฟถึง (%)": pct,
+                            "ตำแหน่งจากจุดเริ่มไฟ": loc_desc,
+                            "ช่องในตาราง": f"({r}, {c})",
+                            "ความสูงภูเขา": f"{int(elev_m):,} ม.",
                         }
                     )
-            top_cells = sorted(cell_records, key=lambda x: x["โอกาสไฟถึง (%)"], reverse=True)[:10]
-            st.dataframe(top_cells, use_container_width=True, hide_index=True, height=250)
 
-            csv_buf = io.StringIO()
-            writer = csv.DictWriter(
-                csv_buf,
-                fieldnames=["แถว (บน-ล่าง)", "คอลัมน์ (ซ้าย-ขวา)", "ความสูง (ม.)", "ความหนาแน่นต้นไม้", "โอกาสไฟถึง (%)"],
+        risky_display.sort(key=lambda x: x["โอกาสไฟถึง (%)"], reverse=True)
+        top_risky = risky_display[:10]
+        for rank_i, row in enumerate(top_risky, start=1):
+            row["อันดับ"] = f"#{rank_i}"
+
+        safe_count = grid_size * grid_size - len(risky_display)
+        if len(risky_display) <= 10:
+            st.caption(
+                f"ℹ️ พบพื้นที่ที่มีโอกาสโดนไฟทั้งหมด **{len(risky_display)} ช่อง** "
+                f"(อีก {safe_count} ช่อง โอกาสไฟถึง 0% ปลอดภัย จึงไม่นำมาแสดงให้รกตาราง)"
             )
-            writer.writeheader()
-            writer.writerows(cell_records)
-            st.download_button(
-                "📥 โหลดตารางข้อมูลทั้งหมด (เปิดใน Excel ได้)",
-                data=csv_buf.getvalue().encode("utf-8-sig"),
-                file_name=f"wildfire_25x25_{lat:.3f}_{lon:.3f}.csv",
-                mime="text/csv",
-                use_container_width=True,
+        else:
+            st.caption(
+                f"ℹ️ แสดง **10 อันดับจุดที่อันตรายที่สุด** จากพื้นที่ที่มีโอกาสโดนไฟทั้งหมด {len(risky_display)} ช่อง"
             )
+
+        st.dataframe(
+            top_risky,
+            column_order=[
+                "อันดับ",
+                "ระดับเสี่ยง",
+                "โอกาสไฟถึง (%)",
+                "ตำแหน่งจากจุดเริ่มไฟ",
+                "ช่องในตาราง",
+                "ความสูงภูเขา",
+            ],
+            column_config={
+                "อันดับ": st.column_config.TextColumn("อันดับ", width="small"),
+                "ระดับเสี่ยง": st.column_config.TextColumn("ระดับเสี่ยง", width="small"),
+                "โอกาสไฟถึง (%)": st.column_config.ProgressColumn(
+                    "โอกาสไฟถึง (%)",
+                    min_value=0,
+                    max_value=100,
+                    format="%.0f%%",
+                ),
+                "ตำแหน่งจากจุดเริ่มไฟ": st.column_config.TextColumn("อยู่ตรงไหน (เทียบจากจุดเริ่มไฟ)", width="large"),
+                "ช่องในตาราง": st.column_config.TextColumn("ช่อง (บน,ซ้าย)", width="small"),
+                "ความสูงภูเขา": st.column_config.TextColumn("ความสูงภูเขา", width="small"),
+            },
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        csv_buf = io.StringIO()
+        writer = csv.DictWriter(
+            csv_buf,
+            fieldnames=[
+                "แถว (บน-ล่าง)",
+                "คอลัมน์ (ซ้าย-ขวา)",
+                "ระดับเสี่ยง",
+                "โอกาสไฟถึง (%)",
+                "ตำแหน่งจากจุดเริ่มไฟ",
+                "ความสูงภูเขา (ม.)",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(cell_records)
+        dl_col, _ = st.columns([1.4, 2.6])
+        dl_col.download_button(
+            "📥 โหลดตารางข้อมูลครบทั้ง 625 ช่อง (เปิดใน Excel ได้)",
+            data=csv_buf.getvalue().encode("utf-8-sig"),
+            file_name=f"wildfire_25x25_{lat:.3f}_{lon:.3f}.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
 
     # ======================================================
     # แท็บ 3: คำอธิบายดาวเทียมและข้อมูลที่ใช้ (สั้น กระชับ เข้าใจง่าย)
